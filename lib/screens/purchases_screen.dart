@@ -62,19 +62,21 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     });
   }
 
-  Future<void> _releaseTable(int tableId) async {
+  Future<void> _releaseTable(int tableId, {String? tableNumber}) async {
     try {
-      await ApiClient.releaseTable(tableId);
+      await ApiClient.setTableActive(tableId, true);
       if (!mounted) return;
+      final label = tableNumber ?? tableId.toString();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Mesa $tableId liberada sin alterar el historial.'),
+            content: Text('Mesa #$label liberada'),
             backgroundColor: _espresso,
             behavior: SnackBarBehavior.floating,
           ),
         );
+      _retry();
     } catch (e) {
       if (!mounted) return;
       final message = ApiClient.isNetworkError(e)
@@ -229,6 +231,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
 
               final purchase = purchases[index - headerCount];
               final tableId = _extractTableId(purchase);
+              final tableNumber = purchase['table'] is Map
+                  ? purchase['table']['tableNumber']?.toString()
+                  : null;
 
               return _PurchaseCard(
                 purchase: purchase,
@@ -236,7 +241,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 itemCount: _itemCount(purchase),
                 text: _text,
                 onReleaseTable: (isAdmin && tableId != null)
-                    ? () => _releaseTable(tableId)
+                    ? () => _releaseTable(tableId, tableNumber: tableNumber)
                     : null,
               );
             },

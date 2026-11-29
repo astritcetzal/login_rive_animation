@@ -245,16 +245,62 @@ class ApiClient {
     return _decodeMutationResponse(response);
   }
 
+  static Future<Map<String, dynamic>> _fetchTableById(int tableId) async {
+    final response = await _executeWithTokenRetry(
+      () => http
+          .get(
+            Uri.parse('$baseUrl/tables/$tableId'),
+            headers: _authHeaders,
+          )
+          .timeout(const Duration(seconds: 6)),
+    );
+
+    if (response.statusCode == 200 && response.body.trim().isNotEmpty) {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map) {
+        return Map<String, dynamic>.from(decoded);
+      }
+    }
+
+    final tables = await getTables();
+    for (final table in tables) {
+      if (table is! Map) continue;
+      final rawId = table['tableId'] ?? table['id'];
+      final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
+      if (id == tableId) {
+        return Map<String, dynamic>.from(table);
+      }
+    }
+
+    return {'tableId': tableId};
+  }
+
+  static Future<void> setTableActive(int tableId, bool isActive) async {
+    final currentTable = await _fetchTableById(tableId);
+    final payload = <String, dynamic>{
+      ...currentTable,
+      'tableId': currentTable['tableId'] ?? tableId,
+      'tableNumber':
+          currentTable['tableNumber'] ?? currentTable['number'] ?? tableId,
+      'location': currentTable['location'] ?? '',
+      'seats': currentTable['seats'] ?? 4,
+      'active': isActive,
+    };
+
+    final response = await _executeWithTokenRetry(
+      () => http
+          .put(
+            Uri.parse('$baseUrl/tables/$tableId'),
+            headers: _jsonAuthHeaders,
+            body: jsonEncode(payload),
+          )
+          .timeout(const Duration(seconds: 6)),
+    );
+    _decodeMutationResponse(response);
+  }
+
   static Future<dynamic> releaseTable(int tableId) async {
-    await _ensureToken();
-    final response = await http
-        .put(
-          Uri.parse('$baseUrl/tables/$tableId'),
-          headers: _jsonAuthHeaders,
-          body: jsonEncode({'available': true}),
-        )
-        .timeout(const Duration(seconds: 6));
-    return _decodeMutationResponse(response);
+    await setTableActive(tableId, true);
   }
 
   static Future<dynamic> createProduct(Map<String, dynamic> body) async {

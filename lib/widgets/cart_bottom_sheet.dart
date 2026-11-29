@@ -5,7 +5,12 @@ import '../services/api_client.dart';
 import '../services/cart_service.dart';
 import '../services/session_service.dart';
 
-typedef _TableOption = ({int id, String label});
+typedef _TableOption = ({
+  int id,
+  String tableNumber,
+  String location,
+  bool isActive,
+});
 typedef _PaymentOption = ({String code, String label});
 
 class CartBottomSheet extends StatefulWidget {
@@ -28,14 +33,21 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
 
   static final List<_TableOption> _fallbackTables = List.generate(
     6,
-    (index) => (id: index + 1, label: 'Mesa ${index + 1}'),
+    (index) => (
+      id: index + 1,
+      tableNumber: '${index + 1}',
+      location: '',
+      isActive: true,
+    ),
   );
 
   List<_TableOption> _tables = _fallbackTables;
-  int _selectedTableId = 1;
+  int? _selectedTableId = 1;
   String _selectedPaymentCode = _paymentOptions.first.code;
   bool _isSubmitting = false;
   String? _errorText;
+
+  bool get _hasAvailableTable => _tables.any((table) => table.isActive);
 
   @override
   void initState() {
@@ -50,24 +62,29 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
 
       for (final table in rawTables) {
         if (table is! Map) continue;
-        final isAvailable = table['available'] ?? table['active'] ?? true;
-        if (isAvailable == false) continue;
-
         final rawId = table['tableId'] ?? table['id'];
         final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
         if (id == null) continue;
 
-        final rawNumber = table['number'] ?? table['name'] ?? table['tableNumber'];
-        final label = (rawNumber != null && rawNumber.toString().trim().isNotEmpty)
-            ? 'Mesa ${rawNumber.toString().trim()}'
-            : 'Mesa $id';
-        parsed.add((id: id, label: label));
+        final isActive = (table['active'] ?? table['available']) == true;
+        final tableNumber =
+            (table['tableNumber'] ?? table['number'] ?? id).toString().trim();
+        final location = (table['location'] ?? '').toString().trim();
+
+        parsed.add((
+          id: id,
+          tableNumber: tableNumber,
+          location: location,
+          isActive: isActive,
+        ));
       }
 
       if (!mounted || parsed.isEmpty) return;
+
+      final firstFree = parsed.where((table) => table.isActive).firstOrNull;
       setState(() {
         _tables = parsed;
-        _selectedTableId = parsed.first.id;
+        _selectedTableId = firstFree?.id;
       });
     } catch (_) {
       // Mantiene el respaldo numérico 1..6 si el endpoint /tables no está disponible
@@ -76,7 +93,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
 
   Future<void> _confirmOrder() async {
     final cart = CartService.instance;
-    if (cart.isEmpty) return;
+    if (cart.isEmpty || _selectedTableId == null) return;
 
     setState(() {
       _isSubmitting = true;
@@ -85,10 +102,11 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
 
     try {
       final resolvedClientId = await ApiClient.resolveCurrentClientId();
+      final tableId = _selectedTableId!;
 
       final payload = <String, dynamic>{
         'clientId': resolvedClientId,
-        'tableId': _selectedTableId,
+        'tableId': tableId,
         'paymentMethod': _selectedPaymentCode,
         'details': cart.items
             .map(
@@ -115,6 +133,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
           );
         }
       }
+      await ApiClient.setTableActive(tableId, false);
       cart.clear();
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -225,11 +244,18 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                   Row(
                     children: [
                       Expanded(
-                        child: DropdownButtonFormField<int>(
+                        child: DropdownButtonFormField<int?>(
                           isExpanded: true,
-                          initialValue: _tables.any((t) => t.id == _selectedTableId)
+                          initialValue: _tables.any(
+                            (t) => t.id == _selectedTableId && t.isActive,
+                          )
                               ? _selectedTableId
-                              : _tables.first.id,
+                              : null,
+                          hint: const Text(
+                            'Sin mesas libres',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
                           decoration: const InputDecoration(
                             labelText: 'Mesa',
                             border: OutlineInputBorder(),
@@ -238,19 +264,29 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                               vertical: 10,
                             ),
                           ),
-                          items: _tables
-                              .map(
-                                (table) => DropdownMenuItem<int>(
-                                  value: table.id,
-                                  child: Text(
-                                    table.label,
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                  ),
+                          items: _tables.map((table) {
+                            final text = table.isActive
+                                ? (table.location.isNotEmpty
+                                    ? 'Mesa ${table.tableNumber} · ${table.location}'
+                                    : 'Mesa ${table.tableNumber}')
+                                : 'Mesa ${table.tableNumber} (Ocupada)';
+
+                            return DropdownMenuItem<int?>(
+                              value: table.id,
+                              enabled: table.isActive,
+                              child: Text(
+                                text,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: table.isActive
+                                      ? _titleDark
+                                      : _mutedGray,
                                 ),
-                              )
-                              .toList(),
-                          onChanged: _isSubmitting
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (_isSubmitting || !_hasAvailableTable)
                               ? null
                               : (value) {
                                   if (value != null) {
@@ -306,6 +342,17 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                     value: '\$${cart.total.toStringAsFixed(2)}',
                     isTotal: true,
                   ),
+                  if (!_hasAvailableTable) ...[
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Todas las mesas están ocupadas en este momento.',
+                      style: TextStyle(
+                        color: Color(0xFFE65100),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                   if (_errorText != null) ...[
                     const SizedBox(height: 10),
                     Text(
@@ -319,7 +366,9 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                   ],
                   const SizedBox(height: 14),
                   FilledButton(
-                    onPressed: _isSubmitting ? null : _confirmOrder,
+                    onPressed: (_isSubmitting || !_hasAvailableTable)
+                        ? null
+                        : _confirmOrder,
                     style: FilledButton.styleFrom(
                       backgroundColor: _espresso,
                       foregroundColor: Colors.white,

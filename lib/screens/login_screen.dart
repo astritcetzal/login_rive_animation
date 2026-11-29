@@ -4,6 +4,8 @@ import 'package:rive/rive.dart';
 import 'dart:async'; //3.1 Importar el Timer
 //5.1 Importar Firebase Auth y la pantalla de productos
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../widgets/google_logo.dart';
 import 'products_screen.dart';
 import 'signup_screen.dart';
 class LoginScreen extends StatefulWidget {
@@ -93,18 +95,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     // 2) Login en el backend del restaurante con las credenciales configuradas
+    // Si Spring Boot no responde, permitimos entrar con rol por defecto
     try {
       await ApiClient.loginWithEnvCredentials();
     } catch (e) {
-      debugPrint('Error en login de Spring Boot: $e');
-      if (!mounted) return;
-      await FirebaseAuth.instance.signOut();
-      setState(() {
-        _isLoading = false;
-        authError = 'Credenciales inválidas. Verifica tu correo y contraseña.';
-      });
-      _trigFail?.fire();
-      return;
+      debugPrint('Spring Boot no disponible tras login de Firebase: $e');
+    } finally {
+      ApiClient.assignDefaultRole(email);
     }
 
     // 3) Todo bien: éxito del osito y navegación a Productos
@@ -120,6 +117,82 @@ class _LoginScreenState extends State<LoginScreen> {
       context,
       MaterialPageRoute(builder: (_) => const ProductsScreen()),
     );
+  }
+
+  Future<void> _onGoogleSignIn() async {
+    setState(() {
+      authError = null;
+      _isLoading = true;
+    });
+
+    FocusScope.of(context).unfocus();
+    _typingDebounce?.cancel();
+    _isChecking?.change(false);
+    _isHandsUp?.change(false);
+    _numLook?.value = 50.0;
+
+    void showGoogleError(String message) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+
+    try {
+      final googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+        });
+        _trigFail?.fire();
+        showGoogleError('Inicio de sesión con Google cancelado.');
+        return;
+      }
+
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      await FirebaseAuth.instance.signInWithCredential(credential);
+
+      try {
+        await ApiClient.loginWithEnvCredentials();
+      } catch (e) {
+        debugPrint('Spring Boot no disponible tras Google Sign-In: $e');
+      } finally {
+        ApiClient.assignDefaultRole(googleUser.email);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      _trigSuccess?.fire();
+      await Future.delayed(const Duration(seconds: 2));
+
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const ProductsScreen()),
+      );
+    } catch (e) {
+      debugPrint('Error en Google Sign-In: $e');
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      _trigFail?.fire();
+      showGoogleError('No se pudo iniciar sesión con Google. Intenta de nuevo.');
+    }
   }
 
   //6.1 Recuperación de contraseña: envía un correo real con Firebase
@@ -441,6 +514,30 @@ class _LoginScreenState extends State<LoginScreen> {
                           "Login",
                           style: TextStyle(color: Colors.white, fontSize: 18),
                         ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: screenSize.width,
+                  height: 50,
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading ? null : _onGoogleSignIn,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFF1E1E1E),
+                      side: const BorderSide(color: Color(0xFFDADCE0)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: const GoogleLogo(size: 20),
+                    label: const Text(
+                      "Continuar con Google",
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(

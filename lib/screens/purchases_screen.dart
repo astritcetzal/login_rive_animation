@@ -89,8 +89,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
 
           if (snapshot.hasError) {
             return ErrorView(
-              message: 'No pudimos cargar los pedidos.\n'
-                  'Verifica que el servidor esté encendido.',
+              title: 'Servidor no disponible',
+              message: 'No pudimos cargar los pedidos en este momento.\n'
+                  'Verifica que el servidor esté encendido e inténtalo de nuevo.',
               onRetry: _retry,
             );
           }

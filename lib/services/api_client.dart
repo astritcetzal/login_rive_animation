@@ -19,6 +19,12 @@ class ApiClient {
   static String get _backendPassword => dotenv.env['BACKEND_PASSWORD'] ?? '';
 
   static String? _token;
+  static String currentRole = 'CLIENTE';
+
+  static void assignDefaultRole(String? email) {
+    final normalized = (email ?? '').trim().toLowerCase();
+    currentRole = normalized.contains('admin') ? 'ADMIN' : 'CLIENTE';
+  }
 
   static Map<String, String> get _authHeaders => {
         if (_token != null) 'Authorization': 'Bearer $_token',
@@ -35,11 +41,13 @@ class ApiClient {
   }
 
   static Future<void> login(String username, String password) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': username, 'password': password}),
-    );
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/auth/login'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'username': username, 'password': password}),
+        )
+        .timeout(const Duration(seconds: 6));
 
     if (response.statusCode == 200) {
       var token = response.body.trim();
@@ -60,18 +68,22 @@ class ApiClient {
   }
 
   static Future<List<dynamic>> getProducts() async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/products'),
-      headers: _authHeaders,
-    );
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/products'),
+          headers: _authHeaders,
+        )
+        .timeout(const Duration(seconds: 6));
     return _decodeList(response);
   }
 
   static Future<List<dynamic>> getOrders() async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/orders'),
-      headers: _authHeaders,
-    );
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/orders'),
+          headers: _authHeaders,
+        )
+        .timeout(const Duration(seconds: 6));
     return _decodeList(response);
   }
 
@@ -131,5 +143,6 @@ class ApiClient {
   }
   static void logout() {
     _token = null;
+    currentRole = 'CLIENTE';
   }
 }

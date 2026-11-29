@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:rive/rive.dart';
 import '../services/api_client.dart';
 import '../widgets/error_view.dart';
 import 'login_screen.dart';
@@ -380,14 +381,29 @@ class _ProductsScreenState extends State<ProductsScreen> {
         children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
-            child: Text(
-              '¿Qué se te antoja hoy?',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: _titleDark,
-                letterSpacing: -0.5,
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '¿Qué se te antoja hoy?',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: _titleDark,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12),
+                SizedBox(
+                  width: 65,
+                  height: 65,
+                  child: RiveAnimation.asset(
+                    'assets/orange-skating.riv',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -402,7 +418,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
                 if (snapshot.hasError) {
                   return ErrorView(
-                    message: 'Servidor no disponible',
+                    title: 'Servidor no disponible',
+                    message: 'No pudimos cargar el menú en este momento.\n'
+                        'Verifica que el servidor esté encendido e inténtalo de nuevo.',
                     onRetry: _retry,
                   );
                 }

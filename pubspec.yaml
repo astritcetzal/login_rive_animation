@@ -26,4 +26,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/login-bear-animation.riv
+    - assets/orange-skating.riv
     - assets/.env/.env

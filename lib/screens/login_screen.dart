@@ -94,18 +94,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     // 2) Login en el backend del restaurante con las credenciales configuradas
+    // Si Spring Boot no responde, permitimos entrar con rol por defecto
     try {
       await ApiClient.loginWithEnvCredentials();
     } catch (e) {
-      debugPrint('Error en login de Spring Boot: $e');
-      if (!mounted) return;
-      await FirebaseAuth.instance.signOut();
-      setState(() {
-        _isLoading = false;
-        authError = 'Credenciales inválidas. Verifica tu correo y contraseña.';
-      });
-      _trigFail?.fire();
-      return;
+      debugPrint('Spring Boot no disponible tras login de Firebase: $e');
+    } finally {
+      ApiClient.assignDefaultRole(email);
     }
 
     // 3) Todo bien: éxito del osito y navegación a Productos
@@ -171,7 +166,9 @@ class _LoginScreenState extends State<LoginScreen> {
       try {
         await ApiClient.loginWithEnvCredentials();
       } catch (e) {
-        debugPrint('Error en login de Spring Boot tras Google Sign-In: $e');
+        debugPrint('Spring Boot no disponible tras Google Sign-In: $e');
+      } finally {
+        ApiClient.assignDefaultRole(googleUser.email);
       }
 
       if (!mounted) return;

@@ -4,6 +4,7 @@ import '../services/api_client.dart';
 import '../widgets/error_view.dart';
 import 'login_screen.dart';
 import 'purchases_screen.dart';
+import 'settings_profile_screen.dart';
 
 typedef _CategoryOption = ({int id, String name});
 
@@ -60,6 +61,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const PurchasesScreen()),
+    );
+  }
+
+  void _openSettingsProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SettingsProfileScreen()),
     );
   }
 
@@ -327,6 +335,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 color: _espresso,
               ),
               onPressed: _openPurchases,
+            ),
+          ),
+          Center(
+            child: IconButton(
+              tooltip: 'Perfil y configuración',
+              icon: const Icon(
+                Icons.person_outline_rounded,
+                color: _espresso,
+              ),
+              onPressed: _openSettingsProfile,
             ),
           ),
           const SizedBox(width: 4),

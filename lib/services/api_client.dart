@@ -1,9 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'cart_service.dart';
+import 'session_service.dart';
 
 class ApiForbiddenException implements Exception {
   ApiForbiddenException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class ApiServerException implements Exception {
+  ApiServerException(this.statusCode, this.message);
+  final int statusCode;
   final String message;
 
   @override
@@ -22,8 +35,14 @@ class ApiClient {
   static String currentRole = 'CLIENTE';
 
   static void assignDefaultRole(String? email) {
-    final normalized = (email ?? '').trim().toLowerCase();
-    currentRole = normalized.contains('admin') ? 'ADMIN' : 'CLIENTE';
+    SessionService.instance.setRoleFromEmail(email);
+    currentRole = SessionService.instance.roleLabel;
+  }
+
+  static bool isNetworkError(Object error) {
+    return error is TimeoutException ||
+        error is http.ClientException ||
+        error.runtimeType.toString().contains('SocketException');
   }
 
   static Map<String, String> get _authHeaders => {
@@ -34,6 +53,25 @@ class ApiClient {
         'Content-Type': 'application/json',
         ..._authHeaders,
       };
+
+  static Future<void> _ensureToken() async {
+    if (_token == null) {
+      await loginWithEnvCredentials();
+    }
+  }
+
+  static Future<http.Response> _executeWithTokenRetry(
+    Future<http.Response> Function() request,
+  ) async {
+    await _ensureToken();
+    var response = await request();
+    if (response.statusCode == 401 || response.statusCode == 403) {
+      _token = null;
+      await loginWithEnvCredentials();
+      response = await request();
+    }
+    return response;
+  }
 
   // Método sobrecargado o directo que usa las credenciales del entorno
   static Future<void> loginWithEnvCredentials() async {
@@ -55,19 +93,23 @@ class ApiClient {
         token = token.substring(1, token.length - 1);
       }
       if (token.isEmpty) {
-        throw Exception('El servidor no devolvió un token');
+        throw ApiServerException(200, 'El servidor no devolvió un token');
       }
       _token = token;
       return;
     }
 
     if (response.statusCode == 401) {
-      throw Exception('Credenciales no válidas');
+      throw ApiServerException(401, 'Credenciales no válidas');
     }
-    throw Exception('El servidor respondió ${response.statusCode}');
+    throw ApiServerException(
+      response.statusCode,
+      _extractServerMessage(response),
+    );
   }
 
   static Future<List<dynamic>> getProducts() async {
+    await _ensureToken();
     final response = await http
         .get(
           Uri.parse('$baseUrl/products'),
@@ -77,7 +119,85 @@ class ApiClient {
     return _decodeList(response);
   }
 
+  static Future<List<dynamic>> getClients() async {
+    await _ensureToken();
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/clients'),
+          headers: _authHeaders,
+        )
+        .timeout(const Duration(seconds: 6));
+    return _decodeList(response);
+  }
+
+  static Future<dynamic> createClient(Map<String, dynamic> body) async {
+    await _ensureToken();
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/clients'),
+          headers: _jsonAuthHeaders,
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 6));
+    return _decodeMutationResponse(response);
+  }
+
+  static int? _extractClientId(dynamic client) {
+    if (client is! Map) return null;
+    final rawId = client['idCliente'] ?? client['clientId'] ?? client['id'];
+    if (rawId is int) return rawId;
+    return int.tryParse(rawId?.toString() ?? '');
+  }
+
+  static Future<int> resolveCurrentClientId() async {
+    final user = FirebaseAuth.instance.currentUser;
+    final normalizedEmail = (user?.email ?? '').trim().toLowerCase();
+    final normalizedName = (user?.displayName ?? '').trim().toLowerCase();
+
+    final clients = await getClients();
+    for (final client in clients) {
+      if (client is! Map) continue;
+      final clientEmail = (client['email'] ?? client['correo'] ?? '')
+          .toString()
+          .trim()
+          .toLowerCase();
+      final clientName = (client['name'] ?? client['nombre'] ?? '')
+          .toString()
+          .trim()
+          .toLowerCase();
+
+      final emailMatches =
+          normalizedEmail.isNotEmpty && clientEmail == normalizedEmail;
+      final nameMatches =
+          normalizedName.isNotEmpty && clientName == normalizedName;
+
+      if (emailMatches || nameMatches) {
+        final id = _extractClientId(client);
+        if (id != null) return id;
+      }
+    }
+
+    for (final client in clients) {
+      final id = _extractClientId(client);
+      if (id != null) return id;
+    }
+
+    return 1;
+  }
+
+  static Future<List<dynamic>> getTables() async {
+    await _ensureToken();
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/tables'),
+          headers: _authHeaders,
+        )
+        .timeout(const Duration(seconds: 6));
+    return _decodeList(response);
+  }
+
   static Future<List<dynamic>> getOrders() async {
+    await _ensureToken();
     final response = await http
         .get(
           Uri.parse('$baseUrl/orders'),
@@ -87,11 +207,65 @@ class ApiClient {
     return _decodeList(response);
   }
 
+  static Future<List<dynamic>> getOrdersByClient(int clientId) async {
+    await _ensureToken();
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/orders/client/$clientId'),
+          headers: _authHeaders,
+        )
+        .timeout(const Duration(seconds: 6));
+    if (response.statusCode == 404) return [];
+    return _decodeList(response);
+  }
+
+  static Future<Map<String, dynamic>> getSalesReport() async {
+    await _ensureToken();
+    final response = await http
+        .get(
+          Uri.parse('$baseUrl/orders/reports/sales'),
+          headers: _authHeaders,
+        )
+        .timeout(const Duration(seconds: 6));
+    final decoded = _decodeMutationResponse(response);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    return {};
+  }
+
+  static Future<dynamic> createOrder(Map<String, dynamic> body) async {
+    await _ensureToken();
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl/orders'),
+          headers: _jsonAuthHeaders,
+          body: jsonEncode(body),
+        )
+        .timeout(const Duration(seconds: 6));
+    return _decodeMutationResponse(response);
+  }
+
+  static Future<dynamic> releaseTable(int tableId) async {
+    await _ensureToken();
+    final response = await http
+        .put(
+          Uri.parse('$baseUrl/tables/$tableId'),
+          headers: _jsonAuthHeaders,
+          body: jsonEncode({'available': true}),
+        )
+        .timeout(const Duration(seconds: 6));
+    return _decodeMutationResponse(response);
+  }
+
   static Future<dynamic> createProduct(Map<String, dynamic> body) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/products'),
-      headers: _jsonAuthHeaders,
-      body: jsonEncode(body),
+    final response = await _executeWithTokenRetry(
+      () => http
+          .post(
+            Uri.parse('$baseUrl/products'),
+            headers: _jsonAuthHeaders,
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 6)),
     );
     return _decodeMutationResponse(response);
   }
@@ -100,18 +274,26 @@ class ApiClient {
     int id,
     Map<String, dynamic> body,
   ) async {
-    final response = await http.put(
-      Uri.parse('$baseUrl/products/$id'),
-      headers: _jsonAuthHeaders,
-      body: jsonEncode(body),
+    final response = await _executeWithTokenRetry(
+      () => http
+          .put(
+            Uri.parse('$baseUrl/products/$id'),
+            headers: _jsonAuthHeaders,
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 6)),
     );
     return _decodeMutationResponse(response);
   }
 
   static Future<void> deleteProduct(int id) async {
-    final response = await http.delete(
-      Uri.parse('$baseUrl/products/$id'),
-      headers: _authHeaders,
+    final response = await _executeWithTokenRetry(
+      () => http
+          .delete(
+            Uri.parse('$baseUrl/products/$id'),
+            headers: _authHeaders,
+          )
+          .timeout(const Duration(seconds: 6)),
     );
     _decodeMutationResponse(response);
   }
@@ -121,28 +303,46 @@ class ApiClient {
       if (response.body.trim().isEmpty) return null;
       return jsonDecode(response.body);
     }
+    final rawMessage = 'HTTP ${response.statusCode}: ${response.body}';
     if (response.statusCode == 403) {
-      throw ApiForbiddenException(
-        'No tienes permisos de administrador para modificar el menú',
-      );
+      throw ApiForbiddenException(rawMessage);
     }
-    if (response.statusCode == 401) {
-      throw Exception('Sesión no autorizada. Vuelve a iniciar sesión.');
-    }
-    throw Exception('El servidor respondió ${response.statusCode}');
+    throw ApiServerException(response.statusCode, rawMessage);
   }
 
   static List<dynamic> _decodeList(http.Response response) {
     if (response.statusCode == 200) {
       return jsonDecode(response.body) as List<dynamic>;
     }
-    if (response.statusCode == 401 || response.statusCode == 403) {
-      throw Exception('Sesión no autorizada. Vuelve a iniciar sesión.');
-    }
-    throw Exception('El servidor respondió ${response.statusCode}');
+    throw ApiServerException(
+      response.statusCode,
+      'HTTP ${response.statusCode}: ${response.body}',
+    );
   }
+
+  static String _extractServerMessage(http.Response response) {
+    final body = response.body.trim();
+    if (body.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(body);
+        if (decoded is Map) {
+          final msg =
+              decoded['message'] ?? decoded['error'] ?? decoded['detail'];
+          if (msg != null && msg.toString().trim().isNotEmpty) {
+            return msg.toString().trim();
+          }
+        }
+      } catch (_) {
+        return body;
+      }
+    }
+    return 'El servidor respondió ${response.statusCode}';
+  }
+
   static void logout() {
     _token = null;
     currentRole = 'CLIENTE';
+    SessionService.instance.reset();
+    CartService.instance.clear();
   }
 }

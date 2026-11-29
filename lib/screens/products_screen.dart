@@ -1,7 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:rive/rive.dart';
+import 'package:lottie/lottie.dart';
 import '../services/api_client.dart';
+import '../services/cart_service.dart';
+import '../services/session_service.dart';
+import '../widgets/cart_bottom_sheet.dart';
 import '../widgets/error_view.dart';
 import 'login_screen.dart';
 import 'purchases_screen.dart';
@@ -70,6 +73,45 @@ class _ProductsScreenState extends State<ProductsScreen> {
       context,
       MaterialPageRoute(builder: (_) => const SettingsProfileScreen()),
     );
+  }
+
+  Future<void> _openCart() async {
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _bgCream,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const CartBottomSheet(),
+    );
+
+    if (sent == true) {
+      _showMessage('¡Pedido enviado correctamente!');
+    }
+  }
+
+  void _addToCart(dynamic product) {
+    final id = _productId(product);
+    if (id == null) {
+      _showMessage('No se pudo identificar el platillo.', isError: true);
+      return;
+    }
+
+    final rawPrice = product['price'];
+    final price = rawPrice is num
+        ? rawPrice.toDouble()
+        : (double.tryParse(rawPrice?.toString() ?? '') ?? 0.0);
+
+    final name = _productName(product);
+    CartService.instance.addProduct(
+      productId: id,
+      name: name,
+      price: price,
+      imageUrl: product['imageUrl']?.toString() ?? '',
+      category: _categoryName(product),
+    );
+    _showMessage('Se agregó "$name" a tu canasta');
   }
 
   void _clearFilters() {
@@ -311,16 +353,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final crossAxisCount = _crossAxisCountForWidth(width);
+    final isAdmin = SessionService.instance.isAdmin;
 
     return Scaffold(
       backgroundColor: _bgCream,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openProductForm(),
-        backgroundColor: _espresso,
-        foregroundColor: Colors.white,
-        tooltip: 'Nuevo platillo',
-        child: const Icon(Icons.add_rounded),
-      ),
+      floatingActionButton: isAdmin
+          ? FloatingActionButton(
+              onPressed: () => _openProductForm(),
+              backgroundColor: _espresso,
+              foregroundColor: Colors.white,
+              tooltip: 'Nuevo platillo',
+              child: const Icon(Icons.add_rounded),
+            )
+          : null,
       appBar: AppBar(
         toolbarHeight: kToolbarHeight,
         backgroundColor: _bgCream,
@@ -328,11 +373,38 @@ class _ProductsScreenState extends State<ProductsScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         actions: [
+          if (!isAdmin)
+            Center(
+              child: ListenableBuilder(
+                listenable: CartService.instance,
+                builder: (context, _) {
+                  final count = CartService.instance.totalItems;
+                  return IconButton(
+                    tooltip: 'Mi Canasta',
+                    onPressed: _openCart,
+                    icon: Badge.count(
+                      count: count,
+                      isLabelVisible: count > 0,
+                      backgroundColor: _espresso,
+                      textColor: Colors.white,
+                      child: const Icon(
+                        Icons.shopping_bag_outlined,
+                        color: _espresso,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
           Center(
             child: IconButton(
-              tooltip: 'Ver pedidos',
-              icon: const Icon(
-                Icons.shopping_bag_outlined,
+              tooltip: isAdmin
+                  ? 'Todos los Pedidos / Reporte de Ventas'
+                  : 'Mis Pedidos',
+              icon: Icon(
+                isAdmin
+                    ? Icons.analytics_outlined
+                    : Icons.receipt_long_outlined,
                 color: _espresso,
               ),
               onPressed: _openPurchases,
@@ -379,11 +451,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 4, 20, 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: Row(
               children: [
-                Expanded(
+                const Expanded(
                   child: Text(
                     '¿Qué se te antoja hoy?',
                     style: TextStyle(
@@ -394,14 +466,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     ),
                   ),
                 ),
-                SizedBox(width: 12),
-                SizedBox(
-                  width: 65,
-                  height: 65,
-                  child: RiveAnimation.asset(
-                    'assets/orange-skating.riv',
-                    fit: BoxFit.contain,
-                  ),
+                const SizedBox(width: 12),
+                Lottie.asset(
+                  'assets/food_delivery.json',
+                  width: 72,
+                  height: 72,
+                  fit: BoxFit.contain,
                 ),
               ],
             ),
@@ -495,9 +565,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   category: _categoryName(product),
                                   price: _formatPrice(product['price']),
                                   isAvailable: isAvailable,
+                                  isAdmin: isAdmin,
                                   onEdit: () =>
                                       _openProductForm(product: product),
                                   onDelete: () => _confirmAndDelete(product),
+                                  onAddToCart: () => _addToCart(product),
                                 );
                               },
                             ),
@@ -621,13 +693,16 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final mediaQuery = MediaQuery.of(context);
+    final bottomPadding =
+        mediaQuery.viewInsets.bottom + mediaQuery.viewPadding.bottom + 24;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, bottomInset + 20),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _formKey,
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, bottomPadding),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -783,6 +858,7 @@ class _ProductFormSheetState extends State<_ProductFormSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -916,8 +992,10 @@ class _ProductGridCard extends StatelessWidget {
     required this.category,
     required this.price,
     required this.isAvailable,
+    required this.isAdmin,
     required this.onEdit,
     required this.onDelete,
+    required this.onAddToCart,
   });
 
   static const Color _espresso = Color(0xFF331B24);
@@ -929,8 +1007,10 @@ class _ProductGridCard extends StatelessWidget {
   final String category;
   final String price;
   final bool isAvailable;
+  final bool isAdmin;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onAddToCart;
 
   @override
   Widget build(BuildContext context) {
@@ -1005,30 +1085,61 @@ class _ProductGridCard extends StatelessWidget {
                   const Spacer(),
                   Row(
                     children: [
-                      IconButton(
-                        tooltip: 'Editar',
-                        onPressed: onEdit,
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          size: 18,
-                          color: _espresso,
+                      if (isAdmin) ...[
+                        IconButton(
+                          tooltip: 'Editar',
+                          onPressed: onEdit,
+                          icon: const Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: _espresso,
+                          ),
+                          constraints: const BoxConstraints(),
+                          padding: const EdgeInsets.all(6),
+                          visualDensity: VisualDensity.compact,
                         ),
-                        constraints: const BoxConstraints(),
-                        padding: const EdgeInsets.all(6),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      IconButton(
-                        tooltip: 'Eliminar',
-                        onPressed: onDelete,
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          size: 18,
-                          color: Color(0xFFB42318),
+                        IconButton(
+                          tooltip: 'Eliminar',
+                          onPressed: onDelete,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
+                            color: Color(0xFFB42318),
+                          ),
+                          constraints: const BoxConstraints(),
+                          padding: const EdgeInsets.all(6),
+                          visualDensity: VisualDensity.compact,
                         ),
-                        constraints: const BoxConstraints(),
-                        padding: const EdgeInsets.all(6),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                      ] else
+                        FilledButton.icon(
+                          onPressed: isAvailable ? onAddToCart : null,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _espresso,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: const Color(0xFFFFF3E0),
+                            disabledForegroundColor: const Color(0xFFE65100),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          icon: Icon(
+                            isAvailable
+                                ? Icons.add_rounded
+                                : Icons.block_rounded,
+                            size: 15,
+                          ),
+                          label: Text(isAvailable ? 'Agregar' : 'Agotado'),
+                        ),
                       const Spacer(),
                       Text(
                         price,

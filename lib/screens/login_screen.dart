@@ -5,6 +5,7 @@ import 'dart:async'; //3.1 Importar el Timer
 //5.1 Importar Firebase Auth y la pantalla de productos
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../widgets/google_logo.dart';
 import 'products_screen.dart';
 import 'signup_screen.dart';
 class LoginScreen extends StatefulWidget {
@@ -528,11 +529,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    icon: const Icon(
-                      Icons.g_mobiledata_rounded,
-                      size: 28,
-                      color: Color(0xFF4285F4),
-                    ),
+                    icon: const GoogleLogo(size: 20),
                     label: const Text(
                       "Continuar con Google",
                       style: TextStyle(

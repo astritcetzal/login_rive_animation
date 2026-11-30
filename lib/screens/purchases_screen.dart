@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../services/session_service.dart';
@@ -41,9 +42,10 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       return (purchases: orders, salesReport: report);
     }
 
-    final clientId = await ApiClient.resolveCurrentClientId();
-    final clientOrders = await ApiClient.getOrdersByClient(clientId);
-    return (purchases: clientOrders, salesReport: null);
+    final sessionOrders = SessionService.instance.sessionOrdersForUser(
+      FirebaseAuth.instance.currentUser?.uid,
+    );
+    return (purchases: sessionOrders, salesReport: null);
   }
 
   void _retry() {

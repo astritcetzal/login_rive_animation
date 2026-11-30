@@ -1,8 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' hide Image;
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
+import '../services/session_service.dart';
 import '../services/session_service.dart';
 
 typedef _TableOption = ({
@@ -119,20 +121,28 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
       };
 
       final createdOrder = await ApiClient.createOrder(payload);
-      if (createdOrder is Map) {
-        final rawOrderId = createdOrder['orderId'] ??
-            createdOrder['idOrder'] ??
-            createdOrder['id'];
-        final orderId = rawOrderId is int
-            ? rawOrderId
-            : int.tryParse(rawOrderId?.toString() ?? '');
-        if (orderId != null) {
-          SessionService.instance.registerUserOrder(
-            FirebaseAuth.instance.currentUser?.uid,
-            orderId,
-          );
-        }
-      }
+      final orderMap = <String, dynamic>{
+        if (createdOrder is Map) ...Map<String, dynamic>.from(createdOrder),
+        'clientId': resolvedClientId,
+        'tableId': tableId,
+        'paymentMethod': _selectedPaymentCode,
+        'total': double.parse(cart.total.toStringAsFixed(2)),
+        'details': cart.items
+            .map(
+              (item) => {
+                'productId': item.productId,
+                'productName': item.name,
+                'quantity': item.quantity,
+                'unitPrice': item.price,
+                'subtotal': double.parse(item.subtotal.toStringAsFixed(2)),
+              },
+            )
+            .toList(),
+      };
+      SessionService.instance.addSessionOrder(
+        FirebaseAuth.instance.currentUser?.uid,
+        orderMap,
+      );
       await ApiClient.setTableActive(tableId, false);
       cart.clear();
       if (!mounted) return;
@@ -175,14 +185,23 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: RiveAnimation.asset(
-                        'assets/credit_card.riv',
-                        artboard: 'Full Animation',
-                        stateMachines: ['State Machine 1'],
-                        fit: BoxFit.contain,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: const ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          Color(0xFF8C2D38),
+                          BlendMode.hue,
+                        ),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: RiveAnimation.asset(
+                            'assets/credit_card.riv',
+                            artboard: 'Full Animation',
+                            stateMachines: ['State Machine 1'],
+                            fit: BoxFit.contain,
+                          ),
+                        ),
                       ),
                     ),
                     const Spacer(),

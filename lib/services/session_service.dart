@@ -10,6 +10,7 @@ class SessionService extends ChangeNotifier {
 
   UserRole _role = UserRole.client;
   final Map<String, Set<int>> _userOrderIds = {};
+  final Map<String, List<Map<String, dynamic>>> _sessionOrders = {};
 
   UserRole get role => _role;
   bool get isAdmin => _role == UserRole.admin;
@@ -19,6 +20,23 @@ class SessionService extends ChangeNotifier {
     final key = (uid ?? '').trim();
     if (key.isEmpty) return;
     _userOrderIds.putIfAbsent(key, () => <int>{}).add(orderId);
+  }
+
+  void addSessionOrder(String? uid, Map<String, dynamic> order) {
+    final key = (uid ?? '').trim();
+    if (key.isEmpty) return;
+    _sessionOrders.putIfAbsent(key, () => <Map<String, dynamic>>[]).insert(
+          0,
+          order,
+        );
+  }
+
+  List<Map<String, dynamic>> sessionOrdersForUser(String? uid) {
+    final key = (uid ?? '').trim();
+    if (key.isEmpty) return const <Map<String, dynamic>>[];
+    return List<Map<String, dynamic>>.unmodifiable(
+      _sessionOrders[key] ?? const <Map<String, dynamic>>[],
+    );
   }
 
   Set<int> orderIdsForUser(String? uid) {
@@ -45,6 +63,8 @@ class SessionService extends ChangeNotifier {
 
   void reset() {
     _role = UserRole.client;
+    _userOrderIds.clear();
+    _sessionOrders.clear();
     notifyListeners();
   }
 }

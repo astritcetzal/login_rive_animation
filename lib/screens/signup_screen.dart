@@ -104,7 +104,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Cuenta creada con éxito. Ahora inicia sesión.'),
-          backgroundColor: Colors.green,
+          backgroundColor: Color(0xFF4E8F3E),
         ),
       );
 
@@ -136,154 +136,247 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF9FAF7),
       appBar: AppBar(
-        title: const Text('Crear cuenta'),
+        backgroundColor: const Color(0xFFE8F3E5),
+        foregroundColor: const Color(0xFF1E241E),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Text(
+          'Crear cuenta',
+          style: TextStyle(
+            color: Color(0xFF1E241E),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Registro Institucional',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Usa tu correo @tecdesoftware.edu.mx para acceder al menú.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.outline,
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Campo Correo Institucional
-              TextField(
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: 'Correo institucional',
-                  hintText: 'usuario@tecdesoftware.edu.mx',
-                  prefixIcon: const Icon(Icons.school_outlined),
-                  errorText: _emailError,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Campo Contraseña
-              TextField(
-                controller: _passCtrl,
-                obscureText: _obscurePass,
-                onChanged: (_) => setState(() {}), // Actualiza checklist visual
-                decoration: InputDecoration(
-                  labelText: 'Contraseña',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  errorText: _passError,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePass ? Icons.visibility : Icons.visibility_off,
-                    ),
-                    onPressed: () {
-                      setState(() => _obscurePass = !_obscurePass);
-                    },
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Reglas visibles en pantalla (Requisito de rúbrica)
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'La contraseña debe incluir:',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+              ClipPath(
+                clipper: _SignUpHeaderClipper(),
+                child: Container(
+                  width: double.infinity,
+                  color: const Color(0xFFE8F3E5),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 34),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Registro Institucional',
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF1E241E),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    _RuleItem(label: 'Mínimo 8 caracteres', met: _hasMinLength),
-                    _RuleItem(label: 'Al menos una mayúscula (A-Z)', met: _hasUppercase),
-                    _RuleItem(label: 'Al menos una minúscula (a-z)', met: _hasLowercase),
-                    _RuleItem(label: 'Al menos un número (0-9)', met: _hasDigit),
-                    _RuleItem(label: 'Al menos un símbolo (!@#\$...)', met: _hasSpecialChar),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Campo Confirmar Contraseña
-              TextField(
-                controller: _confirmPassCtrl,
-                obscureText: _obscureConfirm,
-                decoration: InputDecoration(
-                  labelText: 'Confirmar contraseña',
-                  prefixIcon: const Icon(Icons.lock_reset_outlined),
-                  errorText: _confirmPassError,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureConfirm ? Icons.visibility : Icons.visibility_off,
-                    ),
-                    onPressed: () {
-                      setState(() => _obscureConfirm = !_obscureConfirm);
-                    },
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Usa tu correo @tecdesoftware.edu.mx para acceder al menú.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: const Color(0xFF5F6B5E),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Botón Registrar
-              SizedBox(
-                height: 52,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3A1D24),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        const Color(0xFF3A1D24).withValues(alpha: 0.6),
-                    elevation: 4,
-                    shadowColor:
-                        const Color(0xFF3A1D24).withValues(alpha: 0.35),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: _isLoading ? null : _onRegister,
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text(
-                          'Registrarme',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.3,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Campo Correo Institucional
+                    TextField(
+                      controller: _emailCtrl,
+                      keyboardType: TextInputType.emailAddress,
+                      style: const TextStyle(color: Color(0xFF1E241E)),
+                      decoration: InputDecoration(
+                        labelText: 'Correo institucional',
+                        labelStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                        hintText: 'usuario@tecdesoftware.edu.mx',
+                        hintStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                        prefixIcon: const Icon(
+                          Icons.school_outlined,
+                          color: Color(0xFF5F6B5E),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFFFFFF),
+                        errorText: _emailError,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF6BB359),
+                            width: 1.6,
                           ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Campo Contraseña
+                    TextField(
+                      controller: _passCtrl,
+                      obscureText: _obscurePass,
+                      style: const TextStyle(color: Color(0xFF1E241E)),
+                      onChanged: (_) => setState(() {}), // Actualiza checklist visual
+                      decoration: InputDecoration(
+                        labelText: 'Contraseña',
+                        labelStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                        prefixIcon: const Icon(
+                          Icons.lock_outline,
+                          color: Color(0xFF5F6B5E),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFFFFFF),
+                        errorText: _passError,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePass ? Icons.visibility : Icons.visibility_off,
+                            color: const Color(0xFF5F6B5E),
+                          ),
+                          onPressed: () {
+                            setState(() => _obscurePass = !_obscurePass);
+                          },
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF6BB359),
+                            width: 1.6,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Reglas visibles en pantalla (Requisito de rúbrica)
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFE5EAE2)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'La contraseña debe incluir:',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF1E241E),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _RuleItem(label: 'Mínimo 8 caracteres', met: _hasMinLength),
+                          _RuleItem(label: 'Al menos una mayúscula (A-Z)', met: _hasUppercase),
+                          _RuleItem(label: 'Al menos una minúscula (a-z)', met: _hasLowercase),
+                          _RuleItem(label: 'Al menos un número (0-9)', met: _hasDigit),
+                          _RuleItem(label: 'Al menos un símbolo (!@#\$...)', met: _hasSpecialChar),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Campo Confirmar Contraseña
+                    TextField(
+                      controller: _confirmPassCtrl,
+                      obscureText: _obscureConfirm,
+                      style: const TextStyle(color: Color(0xFF1E241E)),
+                      decoration: InputDecoration(
+                        labelText: 'Confirmar contraseña',
+                        labelStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                        prefixIcon: const Icon(
+                          Icons.lock_reset_outlined,
+                          color: Color(0xFF5F6B5E),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFFFFFF),
+                        errorText: _confirmPassError,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureConfirm ? Icons.visibility : Icons.visibility_off,
+                            color: const Color(0xFF5F6B5E),
+                          ),
+                          onPressed: () {
+                            setState(() => _obscureConfirm = !_obscureConfirm);
+                          },
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF6BB359),
+                            width: 1.6,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Botón Registrar
+                    SizedBox(
+                      height: 52,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF6BB359),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor:
+                              const Color(0xFF6BB359).withValues(alpha: 0.6),
+                          elevation: 3,
+                          shadowColor:
+                              const Color(0xFF4E8F3E).withValues(alpha: 0.25),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                        ),
+                        onPressed: _isLoading ? null : _onRegister,
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Registrarme',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -311,7 +404,7 @@ class _RuleItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = met ? Colors.green.shade700 : Colors.grey.shade600;
+    final color = met ? const Color(0xFF4E8F3E) : const Color(0xFF5F6B5E);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -330,4 +423,24 @@ class _RuleItem extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SignUpHeaderClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 22);
+    path.quadraticBezierTo(
+      size.width * 0.5,
+      size.height + 10,
+      size.width,
+      size.height - 22,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

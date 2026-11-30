@@ -21,10 +21,12 @@ class CartBottomSheet extends StatefulWidget {
 }
 
 class _CartBottomSheetState extends State<CartBottomSheet> {
-  static const Color _bgCream = Color(0xFFFDFBF9);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF8E8E93);
+  static const Color _bgCream = Color(0xFFF9FAF7);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   static const List<_PaymentOption> _paymentOptions = [
     (code: 'E', label: 'Efectivo'),
@@ -179,7 +181,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: _titleDark,
+                        color: _espresso,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -187,7 +189,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                       borderRadius: BorderRadius.circular(10),
                       child: const ColorFiltered(
                         colorFilter: ColorFilter.mode(
-                          Color(0xFF8C2D38),
+                          _green,
                           BlendMode.hue,
                         ),
                         child: SizedBox(
@@ -222,7 +224,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                         Icon(
                           Icons.shopping_bag_outlined,
                           size: 48,
-                          color: _mutedGray,
+                          color: _earthMuted,
                         ),
                         SizedBox(height: 12),
                         Text(
@@ -230,7 +232,7 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: _mutedGray,
+                            color: _earthMuted,
                           ),
                         ),
                       ],
@@ -273,10 +275,27 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Mesa',
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
+                            labelStyle: const TextStyle(color: _earthMuted),
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(color: _sandBorder),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(color: _sandBorder),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(
+                                color: _green,
+                                width: 1.5,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
                             ),
@@ -297,8 +316,8 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                                 maxLines: 1,
                                 style: TextStyle(
                                   color: table.isActive
-                                      ? _titleDark
-                                      : _mutedGray,
+                                      ? _espresso
+                                      : _earthMuted,
                                 ),
                               ),
                             );
@@ -317,10 +336,27 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                         child: DropdownButtonFormField<String>(
                           isExpanded: true,
                           initialValue: _selectedPaymentCode,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Pago',
-                            border: OutlineInputBorder(),
-                            contentPadding: EdgeInsets.symmetric(
+                            labelStyle: const TextStyle(color: _earthMuted),
+                            filled: true,
+                            fillColor: Colors.white,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(color: _sandBorder),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(color: _sandBorder),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(
+                                color: _green,
+                                width: 1.5,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 10,
                             ),
@@ -387,11 +423,11 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
                         ? null
                         : _confirmOrder,
                     style: FilledButton.styleFrom(
-                      backgroundColor: _espresso,
+                      backgroundColor: _green,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(28),
                       ),
                     ),
                     child: _isSubmitting
@@ -428,9 +464,11 @@ class _CartItemTile extends StatelessWidget {
     required this.onDecrement,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF8E8E93);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final CartItem item;
   final VoidCallback? onIncrement;
@@ -442,24 +480,31 @@ class _CartItemTile extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _espresso.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _sandBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             child: Container(
               width: 48,
               height: 48,
-              color: const Color(0xFFF3EFEA),
+              color: const Color(0xFFE8F3E5),
               child: Image.network(
                 item.imageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => const Icon(
                   Icons.restaurant_menu_rounded,
                   size: 22,
-                  color: _mutedGray,
+                  color: _earthMuted,
                 ),
               ),
             ),
@@ -476,7 +521,7 @@ class _CartItemTile extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: _titleDark,
+                    color: _espresso,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -485,7 +530,7 @@ class _CartItemTile extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: _espresso,
+                    color: _darkGreen,
                   ),
                 ),
               ],
@@ -497,7 +542,7 @@ class _CartItemTile extends StatelessWidget {
               IconButton(
                 onPressed: onDecrement,
                 icon: const Icon(Icons.remove_circle_outline_rounded),
-                color: _espresso,
+                color: _green,
                 iconSize: 22,
                 visualDensity: VisualDensity.compact,
               ),
@@ -506,13 +551,13 @@ class _CartItemTile extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: _titleDark,
+                  color: _espresso,
                 ),
               ),
               IconButton(
                 onPressed: onIncrement,
                 icon: const Icon(Icons.add_circle_outline_rounded),
-                color: _espresso,
+                color: _green,
                 iconSize: 22,
                 visualDensity: VisualDensity.compact,
               ),
@@ -545,7 +590,7 @@ class _SummaryRow extends StatelessWidget {
           style: TextStyle(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.w800 : FontWeight.w500,
-            color: isTotal ? const Color(0xFF1E1E1E) : const Color(0xFF6E6E73),
+            color: isTotal ? const Color(0xFF1E241E) : const Color(0xFF5F6B5E),
           ),
         ),
         Text(
@@ -553,7 +598,7 @@ class _SummaryRow extends StatelessWidget {
           style: TextStyle(
             fontSize: isTotal ? 18 : 14,
             fontWeight: isTotal ? FontWeight.w800 : FontWeight.w700,
-            color: const Color(0xFF331B24),
+            color: isTotal ? const Color(0xFF4E8F3E) : const Color(0xFF1E241E),
           ),
         ),
       ],

@@ -17,7 +17,7 @@ class ProductFormSheet extends StatefulWidget {
     required this.categoryOptions,
   });
 
-  static const Color _bgCream = Color(0xFFFDFBF9);
+  static const Color _bgCream = Color(0xFFF9FAF7);
 
   final bool isEditing;
   final int? productId;
@@ -67,7 +67,9 @@ class ProductFormSheet extends StatefulWidget {
 }
 
 class _ProductFormSheetState extends State<ProductFormSheet> {
-  static const Color _espresso = Color(0xFF331B24);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
@@ -166,7 +168,7 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF1E1E1E),
+                    color: _espresso,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -294,9 +296,9 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
                               : () => Navigator.of(context).pop(),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: _espresso,
-                            side: const BorderSide(color: Color(0xFFD6CCC8)),
+                            side: const BorderSide(color: _sandBorder),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(28),
                             ),
                           ),
                           child: const Text(
@@ -313,11 +315,11 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
                         child: ElevatedButton(
                           onPressed: _isSaving ? null : _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _espresso,
+                            backgroundColor: _green,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(28),
                             ),
                           ),
                           child: _isSaving

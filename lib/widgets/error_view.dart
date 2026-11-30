@@ -18,9 +18,10 @@ class ErrorView extends StatelessWidget {
   /// Mensaje opcional para dar más contexto al usuario.
   final String? message;
 
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF6E6E73);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +34,13 @@ class ErrorView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                color: Color(0xFFF5E8EC),
+                color: Color(0xFFE8F3E5),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.cloud_off_rounded,
                 size: 56,
-                color: _espresso,
+                color: _darkGreen,
               ),
             ),
             const SizedBox(height: 18),
@@ -49,7 +50,7 @@ class ErrorView extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: _titleDark,
+                color: _espresso,
               ),
             ),
             const SizedBox(height: 8),
@@ -60,7 +61,7 @@ class ErrorView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 14,
-                color: _mutedGray,
+                color: _earthMuted,
                 height: 1.4,
               ),
             ),
@@ -68,7 +69,7 @@ class ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               style: FilledButton.styleFrom(
-                backgroundColor: _espresso,
+                backgroundColor: _green,
                 foregroundColor: Colors.white,
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(

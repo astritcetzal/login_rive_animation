@@ -13,9 +13,9 @@ class SettingsProfileScreen extends StatefulWidget {
 }
 
 class _SettingsProfileScreenState extends State<SettingsProfileScreen> {
-  static const Color _bgCream = Color(0xFFFDFBF9);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _bgCream = Color(0xFFF9FAF7);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _espresso = Color(0xFF1E241E);
 
   bool _isSigningOut = false;
 
@@ -84,7 +84,7 @@ class _SettingsProfileScreenState extends State<SettingsProfileScreen> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: _titleDark,
+            color: _espresso,
           ),
         ),
       ),
@@ -111,11 +111,12 @@ class _SettingsProfileScreenState extends State<SettingsProfileScreen> {
                   child: FilledButton.icon(
                     onPressed: _isSigningOut ? null : _signOut,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF3A1D24),
+                      backgroundColor: _green,
                       foregroundColor: Colors.white,
                       elevation: 3,
+                      shadowColor: const Color(0xFF4E8F3E).withValues(alpha: 0.25),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(28),
                       ),
                     ),
                     icon: _isSigningOut
@@ -157,8 +158,12 @@ class _ProfileBadgeCard extends StatelessWidget {
     required this.isAdmin,
   });
 
-  static const Color _espresso = Color(0xFF3A1D24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _amber = Color(0xFFF2A93B);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final String displayName;
   final String email;
@@ -176,6 +181,7 @@ class _ProfileBadgeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _sandBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -193,8 +199,8 @@ class _ProfileBadgeCard extends StatelessWidget {
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Color(0xFFF6E7EB),
-                  Color(0xFFEAF2F8),
+                  Color(0xFFE8F3E5),
+                  Color(0xFFF5F8F2),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -209,7 +215,7 @@ class _ProfileBadgeCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: Colors.black.withValues(alpha: 0.06),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -217,7 +223,7 @@ class _ProfileBadgeCard extends StatelessWidget {
                   ),
                   child: CircleAvatar(
                     radius: 42,
-                    backgroundColor: _espresso,
+                    backgroundColor: _green,
                     foregroundImage: hasPhoto ? NetworkImage(photoUrl!) : null,
                     onForegroundImageError: hasPhoto ? (_, __) {} : null,
                     child: Text(
@@ -237,17 +243,17 @@ class _ProfileBadgeCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: _titleDark,
+                    color: _espresso,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   email,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: _espresso.withValues(alpha: 0.78),
+                    color: _earthMuted,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -258,11 +264,11 @@ class _ProfileBadgeCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: isAdmin
-                        ? _espresso
-                        : Colors.white.withValues(alpha: 0.85),
+                        ? _green
+                        : Colors.white.withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: _espresso.withValues(alpha: 0.15),
+                      color: isAdmin ? _green : _amber,
                     ),
                   ),
                   child: Text(
@@ -270,7 +276,7 @@ class _ProfileBadgeCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: isAdmin ? Colors.white : _espresso,
+                      color: isAdmin ? Colors.white : _darkGreen,
                     ),
                   ),
                 ),
@@ -316,9 +322,10 @@ class _BadgeDetailRow extends StatelessWidget {
     this.selectable = false,
   });
 
-  static const Color _espresso = Color(0xFF3A1D24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF8E8E93);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final IconData icon;
   final String label;
@@ -330,11 +337,9 @@ class _BadgeDetailRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDFBF9),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: _espresso.withValues(alpha: 0.08),
-        ),
+        color: const Color(0xFFF9FAF7),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _sandBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,10 +348,10 @@ class _BadgeDetailRow extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFFF5E8EC),
+              color: const Color(0xFFE8F3E5),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, size: 18, color: _espresso),
+            child: Icon(icon, size: 18, color: _darkGreen),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -358,7 +363,7 @@ class _BadgeDetailRow extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: _mutedGray,
+                    color: _earthMuted,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -368,7 +373,7 @@ class _BadgeDetailRow extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: _titleDark,
+                          color: _espresso,
                         ),
                       )
                     : Text(
@@ -376,7 +381,7 @@ class _BadgeDetailRow extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: _titleDark,
+                          color: _espresso,
                         ),
                       ),
               ],

@@ -25,7 +25,84 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Cocina Mexicana',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      theme: ThemeData(
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFFF9FAF7),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF6BB359),
+          primary: const Color(0xFF6BB359),
+          onPrimary: Colors.white,
+          secondary: const Color(0xFFF2A93B),
+          onSecondary: const Color(0xFF1E241E),
+          surface: const Color(0xFFFFFFFF),
+          onSurface: const Color(0xFF1E241E),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFF9FAF7),
+          foregroundColor: Color(0xFF1E241E),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFFFFFFFF),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Color(0xFFE5EAE2)),
+          ),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: const Color(0xFFF9FAF7),
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFFFFFFFF),
+          hintStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+          labelStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+          prefixIconColor: const Color(0xFF5F6B5E),
+          suffixIconColor: const Color(0xFF5F6B5E),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Color(0xFF6BB359), width: 1.6),
+          ),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF6BB359),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF6BB359),
+            foregroundColor: Colors.white,
+          ),
+        ),
+        textTheme: const TextTheme(
+          headlineSmall: TextStyle(color: Color(0xFF1E241E)),
+          titleLarge: TextStyle(color: Color(0xFF1E241E)),
+          titleMedium: TextStyle(color: Color(0xFF1E241E)),
+          bodyLarge: TextStyle(color: Color(0xFF1E241E)),
+          bodyMedium: TextStyle(color: Color(0xFF5F6B5E)),
+        ),
+      ),
       home: const LoginScreen(),
     );
   }

@@ -11,9 +11,11 @@ class ProductCard extends StatelessWidget {
     this.onDelete,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _mutedGray = Color(0xFF8E8E93);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final dynamic product;
   final bool isAdmin;
@@ -73,12 +75,13 @@ class ProductCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _sandBorder),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -95,7 +98,7 @@ class ProductCard extends StatelessWidget {
                   Container(
                     height: 120,
                     width: double.infinity,
-                    color: const Color(0xFFF3EFEA),
+                    color: const Color(0xFFE8F3E5),
                     child: Image.network(
                       imageUrl,
                       height: 120,
@@ -104,7 +107,7 @@ class ProductCard extends StatelessWidget {
                       errorBuilder: (context, error, stack) => const Icon(
                         Icons.image_not_supported,
                         size: 36,
-                        color: _mutedGray,
+                        color: _earthMuted,
                       ),
                     ),
                   ),
@@ -117,7 +120,7 @@ class ProductCard extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 10, 8),
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -128,7 +131,7 @@ class ProductCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: _titleDark,
+                          color: _espresso,
                           height: 1.18,
                         ),
                       ),
@@ -139,7 +142,7 @@ class ProductCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
-                          color: _mutedGray,
+                          color: _earthMuted,
                         ),
                       ),
                       const Spacer(),
@@ -152,7 +155,7 @@ class ProductCard extends StatelessWidget {
                               icon: const Icon(
                                 Icons.edit_outlined,
                                 size: 18,
-                                color: _espresso,
+                                color: _darkGreen,
                               ),
                               constraints: const BoxConstraints(),
                               padding: const EdgeInsets.all(6),
@@ -174,21 +177,19 @@ class ProductCard extends StatelessWidget {
                             FilledButton.icon(
                               onPressed: isAvailable ? onAddToCart : null,
                               style: FilledButton.styleFrom(
-                                backgroundColor: _espresso,
+                                backgroundColor: _green,
                                 foregroundColor: Colors.white,
                                 disabledBackgroundColor:
-                                    const Color(0xFFFFF3E0),
+                                    const Color(0xFFFFF4E0),
                                 disabledForegroundColor:
-                                    const Color(0xFFE65100),
+                                    const Color(0xFFD98A1A),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                   vertical: 6,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
+                                shape: const StadiumBorder(),
                                 textStyle: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -208,7 +209,7 @@ class ProductCard extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
-                              color: _espresso,
+                              color: _darkGreen,
                             ),
                           ),
                         ],
@@ -233,9 +234,9 @@ class ProductAvailabilityBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor =
-        isAvailable ? const Color(0xFFE7F6EC) : const Color(0xFFFFF3E0);
+        isAvailable ? const Color(0xFFE8F3E5) : const Color(0xFFFFF4E0);
     final textColor =
-        isAvailable ? const Color(0xFF1F7A3E) : const Color(0xFFE65100);
+        isAvailable ? const Color(0xFF4E8F3E) : const Color(0xFFD98A1A);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -244,7 +245,7 @@ class ProductAvailabilityBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 4,
             offset: const Offset(0, 1),
           ),

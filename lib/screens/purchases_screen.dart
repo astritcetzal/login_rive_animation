@@ -18,9 +18,10 @@ class PurchasesScreen extends StatefulWidget {
 }
 
 class _PurchasesScreenState extends State<PurchasesScreen> {
-  static const Color _bgCream = Color(0xFFFDFBF9);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _bgCream = Color(0xFFF9FAF7);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
 
   late Future<_PurchasesData> _purchasesFuture;
 
@@ -64,7 +65,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text('Mesa #$label liberada'),
-            backgroundColor: _espresso,
+            backgroundColor: _darkGreen,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -149,7 +150,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: _titleDark,
+            color: _espresso,
           ),
         ),
         actions: [
@@ -168,7 +169,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: _espresso),
+              child: CircularProgressIndicator(color: _green),
             );
           }
 
@@ -245,9 +246,10 @@ class _PurchasesHeaderBanner extends StatelessWidget {
     required this.title,
   });
 
-  static const Color _softBlue = Color(0xFFE3F2FD);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _softGreen = Color(0xFFE8F3E5);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
 
   final int orderCount;
   final String title;
@@ -258,8 +260,9 @@ class _PurchasesHeaderBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
-        color: _softBlue,
+        color: _softGreen,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE5EAE2)),
       ),
       child: Row(
         children: [
@@ -273,7 +276,7 @@ class _PurchasesHeaderBanner extends StatelessWidget {
             child: const Icon(
               Icons.receipt_long_rounded,
               size: 28,
-              color: _espresso,
+              color: _darkGreen,
             ),
           ),
           const SizedBox(width: 16),
@@ -286,17 +289,17 @@ class _PurchasesHeaderBanner extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: _titleDark,
+                    color: _espresso,
                     letterSpacing: -0.3,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '$orderCount ${orderCount == 1 ? 'pedido registrado' : 'pedidos registrados'}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: _espresso.withValues(alpha: 0.75),
+                    color: _earthMuted,
                   ),
                 ),
               ],
@@ -314,7 +317,7 @@ class _SalesReportCard extends StatelessWidget {
     required this.fallbackOrdersCount,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
 
   final Map<String, dynamic> report;
   final int fallbackOrdersCount;
@@ -350,7 +353,7 @@ class _SalesReportCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: _espresso,
+        color: _darkGreen,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -448,13 +451,13 @@ class _EmptyPurchasesView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: const BoxDecoration(
-                color: Color(0xFFE3F2FD),
+                color: Color(0xFFE8F3E5),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.receipt_long_rounded,
                 size: 48,
-                color: Color(0xFF331B24),
+                color: Color(0xFF4E8F3E),
               ),
             ),
             const SizedBox(height: 16),
@@ -464,7 +467,7 @@ class _EmptyPurchasesView extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1E1E1E),
+                color: Color(0xFF1E241E),
               ),
             ),
           ],

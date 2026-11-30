@@ -246,13 +246,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   email: email,
                 );
                 if (!dialogContext.mounted) return;
-                Navigator.pop(dialogContext);
+                Navigator.of(dialogContext).pop();
                 showResetEmailSent();
               } on FirebaseAuthException catch (e) {
                 // user-not-found se trata como éxito para evitar enumeración
                 if (e.code == 'user-not-found') {
                   if (!dialogContext.mounted) return;
-                  Navigator.pop(dialogContext);
+                  Navigator.of(dialogContext).pop();
                   showResetEmailSent();
                   return;
                 }
@@ -277,13 +277,24 @@ class _LoginScreenState extends State<LoginScreen> {
             }
 
             return AlertDialog(
-              title: const Text('Recuperar contraseña'),
+              backgroundColor: const Color(0xFFF9FAF7),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              title: const Text(
+                'Recuperar contraseña',
+                style: TextStyle(
+                  color: Color(0xFF1E241E),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
                     'Escribe tu correo y te enviaremos un enlace para '
                     'restablecer tu contraseña.',
+                    style: TextStyle(color: Color(0xFF5F6B5E)),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -296,10 +307,28 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     decoration: InputDecoration(
                       hintText: 'Correo electrónico',
-                      prefixIcon: const Icon(Icons.email),
+                      hintStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                      prefixIcon: const Icon(
+                        Icons.email,
+                        color: Color(0xFF5F6B5E),
+                      ),
+                      filled: true,
+                      fillColor: const Color(0xFFFFFFFF),
                       errorText: error,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF6BB359),
+                          width: 1.6,
+                        ),
                       ),
                     ),
                   ),
@@ -307,18 +336,32 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: sending ? null : () => Navigator.pop(dialogContext),
+                  onPressed: sending
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF5F6B5E),
+                  ),
                   child: const Text('Cancelar'),
                 ),
                 TextButton(
                   onPressed: sending ? null : sendReset,
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF4E8F3E),
+                  ),
                   child: sending
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Color(0xFF6BB359),
+                          ),
                         )
-                      : const Text('Enviar'),
+                      : const Text(
+                          'Enviar',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                 ),
               ],
             );
@@ -326,8 +369,6 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       },
     );
-
-    resetCtrl.dispose();
   }
 
   //----
@@ -356,261 +397,356 @@ class _LoginScreenState extends State<LoginScreen> {
     final Size screenSize = MediaQuery.of(context).size; //obtiene el tamaño de la pantalla
 
     return Scaffold( // nos ayuda a cuidar - safe area / rap significa envolver
+      backgroundColor: const Color(0xFFF9FAF7),
       body: SingleChildScrollView(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                const SizedBox(height: 12),
-                const Text(
-                  'Cocina Mexicana',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF2B1B1E),
-                    letterSpacing: -0.3,
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ClipPath(
+                clipper: _TopOrganicWaveClipper(),
+                child: Container(
+                  height: 290,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE8F3E5),
                   ),
                 ),
-                const SizedBox(height: 4),
-                SizedBox(
-                  width: screenSize.width,
-                  height: 200,
-                  child: RiveAnimation.asset(
-                    'assets/login-bear-animation.riv',
-                    stateMachines: ['Login Machine'],
-                    //1.2 Vincular la animación
-                    onInit: (artboard) {
-                      _controller = StateMachineController.fromArtboard(
-                        artboard,
-                        'Login Machine',
-                      );
-                      //1.3 Verificar que inició bien
-                      if (_controller == null) return;
-                      //Agregar el controlador al escenario
-                      artboard.addController(_controller!);
-                      //1.4 Vincular las variabnles
-                      _isChecking = _controller!.findSMI('isChecking');
-                      _isHandsUp = _controller!.findSMI('isHandsUp');
-                      _trigSuccess = _controller!.findSMI('trigSuccess');
-                      _trigFail = _controller!.findSMI('trigFail');
-                      _numLook = _controller!.findSMI('numLook');
-                    },
-                  ),
-                ),
-                //para separar elementos
-                SizedBox(height: 10),
-                //email
-                TextField(
-                  //4.8 Vinvular el controller
-                  controller: emailCtrl,
-                  //2.3 Asignar el focus al textfield
-                  focusNode: _emailFocus,
-                  //1.5 Vincular a campo de texto
-                  onChanged: (value) {
-                    if (_isHandsUp != null) {
-                      //No tapes los ojos al ver el email
-                      //_isHandsUp!.change(false);
-                    }
-                    //Si isCheking es null
-                    if (_isChecking == null) return;
-                    //Activa el modo chismoso
-                    _isChecking!.change(true);
-                    //3.4 Implementar recorrido de mirada
-                    //Ajuste de límites del 0 al 100
-                    //80 medidad de calibración
-                    final look = (value.length / 80.0 * 100.0).clamp(0.0, 100.0);
-                    _numLook?.value = look;
-                    //3.5 Debounce: si vuelve a teclear, reinicia el contador
-                    _typingDebounce?.cancel();
-                    //Crear nuevo timer
-                    _typingDebounce = Timer(const Duration(seconds: 3), () {
-                      //si se cierra la pantalla, termina la ejecución
-                      if (!mounted) return;
-                      //Mirada nuetra / digamos que pasan los 3 segundos
-                      _isChecking?.change(false);
-                    }); //(duracion, callback)
-                  },
-                  decoration: InputDecoration(
-                    //4.9 Sin errorText individual en Login (OWASP)
-                    hintText: "Correo electrónico",
-                    prefixIcon: const Icon(Icons.email),
-                    border: OutlineInputBorder(
-                      //propiedas para redondear los bordes
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // contraseña
-                TextField(
-                  //4.8 Vinvular el controller
-                  controller: passCtrl,
-                  //2.3 Asignar el focus al textfield
-                  focusNode: _passwordFocus,
-                  //1.5 Vincular a campo de texto
-                  onChanged: (value) {
-                    if (_isChecking != null) {
-                      //No actives el modo chismoso
-                      //_isChecking!.change(false);
-                    }
-                    //Si handsup no es null
-                    if (_isHandsUp == null) return;
-                    //Tapa los ojos
-                    _isHandsUp!.change(true);
-                  },
-                  obscureText: _isObscure,
-                  decoration: InputDecoration(
-                    //4.9 Sin errorText individual en Login (OWASP)
-                    hintText: "Contraseña",
-                    prefixIcon: const Icon(Icons.lock),
-                    suffixIcon: IconButton(
-                      onPressed: () {
-                        //Refrescar el icono
-                        setState(() {
-                          _isObscure = !_isObscure;
-                        });
-                      },
-                      icon: Icon(
-                        _isObscure ? Icons.visibility : Icons.visibility_off,
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Cocina Mexicana',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E241E),
+                        letterSpacing: -0.3,
                       ),
                     ),
-                    border: OutlineInputBorder(
-                      //propiedas para redondear los bordes
-                      borderRadius: BorderRadius.circular(12),
+                    const SizedBox(height: 4),
+                    SizedBox(
+                      width: screenSize.width,
+                      height: 200,
+                      child: RiveAnimation.asset(
+                        'assets/login-ver2.riv',
+                        stateMachines: ['State Machine 1'],
+                        //1.2 Vincular la animación
+                        onInit: (artboard) {
+                          _controller = StateMachineController.fromArtboard(
+                            artboard,
+                            'State Machine 1',
+                          );
+                          //1.3 Verificar que inició bien
+                          if (_controller == null) return;
+                          //Agregar el controlador al escenario
+                          artboard.addController(_controller!);
+                          //1.4 Vincular las variabnles
+                          _isChecking = _controller!.findSMI('isFocus');
+                          _isHandsUp = _controller!.findSMI('IsPassword');
+                          _trigSuccess = _controller!.findSMI('login_success');
+                          _trigFail = _controller!.findSMI('login_fail');
+                          _numLook = _controller!.findSMI('eye_track');
+                        },
+                      ),
                     ),
-                  ),
-                ),
-                //5.10 Mensaje de credenciales incorrectas (solo texto, sin marcar la casilla)
-                if (authError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6, left: 12),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        authError!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          fontSize: 12,
+                    //para separar elementos
+                    const SizedBox(height: 14),
+                    //email
+                    TextField(
+                      //4.8 Vinvular el controller
+                      controller: emailCtrl,
+                      //2.3 Asignar el focus al textfield
+                      focusNode: _emailFocus,
+                      style: const TextStyle(color: Color(0xFF1E241E)),
+                      //1.5 Vincular a campo de texto
+                      onChanged: (value) {
+                        if (_isHandsUp != null) {
+                          //No tapes los ojos al ver el email
+                          //_isHandsUp!.change(false);
+                        }
+                        //Si isCheking es null
+                        if (_isChecking == null) return;
+                        //Activa el modo chismoso
+                        _isChecking!.change(true);
+                        //3.4 Implementar recorrido de mirada
+                        //Ajuste de límites del 0 al 100
+                        //80 medidad de calibración
+                        final look = (value.length / 80.0 * 100.0).clamp(0.0, 100.0);
+                        _numLook?.value = look;
+                        //3.5 Debounce: si vuelve a teclear, reinicia el contador
+                        _typingDebounce?.cancel();
+                        //Crear nuevo timer
+                        _typingDebounce = Timer(const Duration(seconds: 3), () {
+                          //si se cierra la pantalla, termina la ejecución
+                          if (!mounted) return;
+                          //Mirada nuetra / digamos que pasan los 3 segundos
+                          _isChecking?.change(false);
+                        }); //(duracion, callback)
+                      },
+                      decoration: InputDecoration(
+                        //4.9 Sin errorText individual en Login (OWASP)
+                        hintText: "Correo electrónico",
+                        hintStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                        prefixIcon: const Icon(
+                          Icons.email,
+                          color: Color(0xFF5F6B5E),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFFFFFF),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF6BB359),
+                            width: 1.6,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                const SizedBox(height: 10),
-                //6.2 Abrir el diálogo de recuperación de contraseña
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: _isLoading ? null : _showForgotPasswordDialog,
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                    child: const Text(
-                      "¿Olvidaste tu contraseña?",
-                      style: TextStyle(decoration: TextDecoration.underline),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: screenSize.width,
-                  height: 52,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF3A1D24),
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor:
-                          const Color(0xFF3A1D24).withValues(alpha: 0.6),
-                      elevation: 4,
-                      shadowColor:
-                          const Color(0xFF3A1D24).withValues(alpha: 0.35),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                    const SizedBox(height: 12),
+                    // contraseña
+                    TextField(
+                      //4.8 Vinvular el controller
+                      controller: passCtrl,
+                      //2.3 Asignar el focus al textfield
+                      focusNode: _passwordFocus,
+                      style: const TextStyle(color: Color(0xFF1E241E)),
+                      //1.5 Vincular a campo de texto
+                      onChanged: (value) {
+                        if (_isChecking != null) {
+                          //No actives el modo chismoso
+                          //_isChecking!.change(false);
+                        }
+                        //Si handsup no es null
+                        if (_isHandsUp == null) return;
+                        //Tapa los ojos
+                        _isHandsUp!.change(true);
+                      },
+                      obscureText: _isObscure,
+                      decoration: InputDecoration(
+                        //4.9 Sin errorText individual en Login (OWASP)
+                        hintText: "Contraseña",
+                        hintStyle: const TextStyle(color: Color(0xFF5F6B5E)),
+                        prefixIcon: const Icon(
+                          Icons.lock,
+                          color: Color(0xFF5F6B5E),
+                        ),
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            //Refrescar el icono
+                            setState(() {
+                              _isObscure = !_isObscure;
+                            });
+                          },
+                          icon: Icon(
+                            _isObscure ? Icons.visibility : Icons.visibility_off,
+                            color: const Color(0xFF5F6B5E),
+                          ),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFFFFFF),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(color: Color(0xFFE5EAE2)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF6BB359),
+                            width: 1.6,
+                          ),
+                        ),
                       ),
                     ),
-                    onPressed: _isLoading ? null : _onLogin,
-                    //5.9 Mostrar CircularProgressIndicador si está cargando, o el texto Login
-                    child: _isLoading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            "Iniciar sesión",
+                    //5.10 Mensaje de credenciales incorrectas (solo texto, sin marcar la casilla)
+                    if (authError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6, left: 12),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            authError!,
                             style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
+                              color: Theme.of(context).colorScheme.error,
+                              fontSize: 12,
                             ),
                           ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: screenSize.width,
-                  height: 52,
-                  child: OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _onGoogleSignIn,
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFFFFFF),
-                      foregroundColor: const Color(0xFF2B1B1E),
-                      side: const BorderSide(
-                        color: Color(0xFFD6CCC8),
-                        width: 1.2,
+                        ),
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    icon: const GoogleLogo(size: 20),
-                    label: const Text(
-                      "Continuar con Google",
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF2B1B1E),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: screenSize.width,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text("¿No tienes cuenta?"),
-                      const SizedBox(width: 6),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_)=> const SignUpScreen()),
-                          );
-                        },
+                    const SizedBox(height: 10),
+                    //6.2 Abrir el diálogo de recuperación de contraseña
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: _isLoading ? null : _showForgotPasswordDialog,
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF8C2D38),
+                          padding: EdgeInsets.zero,
+                          foregroundColor: const Color(0xFF4E8F3E),
                         ),
                         child: const Text(
-                          "Regístrate",
+                          "¿Olvidaste tu contraseña?",
                           style: TextStyle(
-                            color: Color(0xFF8C2D38),
-                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF4E8F3E),
+                            fontWeight: FontWeight.w600,
                             decoration: TextDecoration.underline,
-                            decorationColor: Color(0xFF8C2D38),
+                            decorationColor: Color(0xFF4E8F3E),
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: screenSize.width,
+                      height: 52,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF6BB359),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor:
+                              const Color(0xFF6BB359).withValues(alpha: 0.6),
+                          elevation: 3,
+                          shadowColor:
+                              const Color(0xFF4E8F3E).withValues(alpha: 0.25),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                        ),
+                        onPressed: _isLoading ? null : _onLogin,
+                        //5.9 Mostrar CircularProgressIndicador si está cargando, o el texto Login
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                "Iniciar sesión",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            color: Color(0xFFE5EAE2),
+                            thickness: 1,
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(
+                            'o',
+                            style: TextStyle(
+                              color: Color(0xFF5F6B5E),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Divider(
+                            color: Color(0xFFE5EAE2),
+                            thickness: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: screenSize.width,
+                      height: 52,
+                      child: OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _onGoogleSignIn,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFFFFF),
+                          foregroundColor: const Color(0xFF1E241E),
+                          side: const BorderSide(
+                            color: Color(0xFFDCE3D9),
+                            width: 1.2,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                        ),
+                        icon: const GoogleLogo(size: 20),
+                        label: const Text(
+                          "Continuar con Google",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1E241E),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: screenSize.width,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            "¿No tienes cuenta?",
+                            style: TextStyle(color: Color(0xFF5F6B5E)),
+                          ),
+                          const SizedBox(width: 6),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_)=> const SignUpScreen()),
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFF4E8F3E),
+                            ),
+                            child: const Text(
+                              "Regístrate",
+                              style: TextStyle(
+                                color: Color(0xFF4E8F3E),
+                                fontWeight: FontWeight.bold,
+                                decoration: TextDecoration.underline,
+                                decorationColor: Color(0xFF4E8F3E),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -627,4 +763,30 @@ class _LoginScreenState extends State<LoginScreen> {
     _typingDebounce?.cancel();
     super.dispose();
   }
+}
+
+class _TopOrganicWaveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.lineTo(0, size.height - 46);
+    path.quadraticBezierTo(
+      size.width * 0.25,
+      size.height,
+      size.width * 0.55,
+      size.height - 28,
+    );
+    path.quadraticBezierTo(
+      size.width * 0.82,
+      size.height - 52,
+      size.width,
+      size.height - 16,
+    );
+    path.lineTo(size.width, 0);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

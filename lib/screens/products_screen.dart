@@ -21,9 +21,10 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  static const Color _bgCream = Color(0xFFFDFBF9);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _bgCream = Color(0xFFF9FAF7);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
   static const String _allCategories = 'Todos';
 
   late Future<List<dynamic>> _productsFuture;
@@ -144,7 +145,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError ? const Color(0xFFB42318) : _espresso,
+          backgroundColor: isError ? const Color(0xFFB42318) : _darkGreen,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -368,7 +369,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       floatingActionButton: isAdmin
           ? FloatingActionButton(
               onPressed: () => _openProductForm(),
-              backgroundColor: _espresso,
+              backgroundColor: _green,
               foregroundColor: Colors.white,
               tooltip: 'Nuevo platillo',
               child: const Icon(Icons.add_rounded),
@@ -393,7 +394,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     icon: Badge.count(
                       count: count,
                       isLabelVisible: count > 0,
-                      backgroundColor: _espresso,
+                      backgroundColor: _green,
                       textColor: Colors.white,
                       child: const Icon(
                         Icons.shopping_bag_outlined,
@@ -435,7 +436,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               child: FilledButton.icon(
                 onPressed: _logout,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _espresso,
+                  backgroundColor: _green,
                   foregroundColor: Colors.white,
                   shape: const StadiumBorder(),
                   minimumSize: Size.zero,
@@ -473,7 +474,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.5,
-                          color: Color(0xFF8C2D38),
+                          color: _darkGreen,
                         ),
                       ),
                       SizedBox(height: 2),
@@ -482,7 +483,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
-                          color: _titleDark,
+                          color: _espresso,
                           letterSpacing: -0.5,
                         ),
                       ),
@@ -505,7 +506,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
-                    child: CircularProgressIndicator(color: _espresso),
+                    child: CircularProgressIndicator(color: _green),
                   );
                 }
 
@@ -613,7 +614,11 @@ class _SearchAndFilterBar extends StatelessWidget {
     required this.onCategorySelected,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
+  static const Color _chipBorder = Color(0xFFE2E8DF);
 
   final TextEditingController controller;
   final String searchQuery;
@@ -629,54 +634,65 @@ class _SearchAndFilterBar extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: TextField(
-            controller: controller,
-            onChanged: onSearchChanged,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: 'Buscar platillo...',
-              hintStyle: const TextStyle(
-                color: Color(0xFF8E8E93),
-                fontSize: 14,
-              ),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: _espresso,
-              ),
-              suffixIcon: searchQuery.isNotEmpty
-                  ? IconButton(
-                      tooltip: 'Limpiar búsqueda',
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        size: 20,
-                        color: Color(0xFF8E8E93),
-                      ),
-                      onPressed: onClearSearch,
-                    )
-                  : null,
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(
-                  color: _espresso.withValues(alpha: 0.08),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: _sandBorder),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(
-                  color: _espresso.withValues(alpha: 0.08),
+              ],
+            ),
+            child: TextField(
+              controller: controller,
+              onChanged: onSearchChanged,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(color: _espresso),
+              decoration: InputDecoration(
+                hintText: 'Buscar platillo...',
+                hintStyle: const TextStyle(
+                  color: _earthMuted,
+                  fontSize: 14,
                 ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: _espresso,
-                  width: 1.4,
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: _green,
+                ),
+                suffixIcon: searchQuery.isNotEmpty
+                    ? IconButton(
+                        tooltip: 'Limpiar búsqueda',
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: _earthMuted,
+                        ),
+                        onPressed: onClearSearch,
+                      )
+                    : null,
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: const BorderSide(
+                    color: _green,
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -699,16 +715,12 @@ class _SearchAndFilterBar extends StatelessWidget {
                 selected: isSelected,
                 onSelected: (_) => onCategorySelected(category),
                 showCheckmark: false,
-                selectedColor: _espresso,
+                selectedColor: _green,
                 backgroundColor: Colors.white,
                 side: BorderSide(
-                  color: isSelected
-                      ? _espresso
-                      : _espresso.withValues(alpha: 0.12),
+                  color: isSelected ? _green : _chipBorder,
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
+                shape: const StadiumBorder(),
                 labelStyle: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -758,13 +770,13 @@ class _EmptyStateView extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFF5E8EC),
+                        color: Color(0xFFE8F3E5),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         icon,
                         size: 48,
-                        color: const Color(0xFF331B24),
+                        color: const Color(0xFF4E8F3E),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -774,7 +786,7 @@ class _EmptyStateView extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E1E1E),
+                        color: Color(0xFF1E241E),
                       ),
                     ),
                     if (actionLabel != null && onAction != null) ...[
@@ -782,7 +794,7 @@ class _EmptyStateView extends StatelessWidget {
                       FilledButton(
                         onPressed: onAction,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF331B24),
+                          backgroundColor: const Color(0xFF6BB359),
                           foregroundColor: Colors.white,
                           shape: const StadiumBorder(),
                         ),

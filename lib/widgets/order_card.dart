@@ -10,9 +10,10 @@ class OrderCard extends StatelessWidget {
     this.onReleaseTable,
   });
 
-  static const Color _pastelIceBlue = Color(0xFFEAF2F8);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final dynamic purchase;
   final double total;
@@ -29,8 +30,16 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: _pastelIceBlue,
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _sandBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -41,7 +50,7 @@ class OrderCard extends StatelessWidget {
               children: [
                 const CircleAvatar(
                   radius: 20,
-                  backgroundColor: _espresso,
+                  backgroundColor: _green,
                   child: Icon(
                     Icons.receipt_long_rounded,
                     color: Colors.white,
@@ -55,7 +64,7 @@ class OrderCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: _titleDark,
+                      color: _espresso,
                     ),
                   ),
                 ),
@@ -64,15 +73,15 @@ class OrderCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: _espresso,
+                    color: _darkGreen,
                   ),
                 ),
               ],
             ),
-            Divider(
+            const Divider(
               height: 24,
               thickness: 1,
-              color: _espresso.withValues(alpha: 0.08),
+              color: _sandBorder,
             ),
             Row(
               children: [
@@ -115,10 +124,10 @@ class OrderCard extends StatelessWidget {
             ),
             if (purchase['details'] is List &&
                 (purchase['details'] as List).isNotEmpty) ...[
-              Divider(
+              const Divider(
                 height: 22,
                 thickness: 1,
-                color: _espresso.withValues(alpha: 0.08),
+                color: _sandBorder,
               ),
               _OrderDetailsList(details: purchase['details'] as List),
             ],
@@ -129,8 +138,10 @@ class OrderCard extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: onReleaseTable,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: _espresso,
-                    side: BorderSide(color: _espresso.withValues(alpha: 0.25)),
+                    foregroundColor: _darkGreen,
+                    side: BorderSide(
+                      color: _green.withValues(alpha: 0.6),
+                    ),
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -156,8 +167,8 @@ class OrderCard extends StatelessWidget {
 class _OrderDetailsList extends StatelessWidget {
   const _OrderDetailsList({required this.details});
 
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
 
   final List<dynamic> details;
 
@@ -207,7 +218,7 @@ class _OrderDetailsList extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.75),
+            color: const Color(0xFFE8F3E5),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
@@ -215,7 +226,7 @@ class _OrderDetailsList extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: _espresso,
+              color: _darkGreen,
             ),
           ),
         ),
@@ -228,7 +239,7 @@ class _OrderDetailsList extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: _titleDark,
+              color: _espresso,
             ),
           ),
         ),
@@ -238,7 +249,7 @@ class _OrderDetailsList extends StatelessWidget {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: _espresso,
+            color: _darkGreen,
           ),
         ),
       ],
@@ -253,9 +264,9 @@ class _InfoTile extends StatelessWidget {
     required this.value,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF6E6E73);
+  static const Color _amber = Color(0xFFF2A93B);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
 
   final IconData icon;
   final String label;
@@ -271,7 +282,7 @@ class _InfoTile extends StatelessWidget {
           child: Icon(
             icon,
             size: 16,
-            color: _espresso.withValues(alpha: 0.7),
+            color: _amber,
           ),
         ),
         const SizedBox(width: 8),
@@ -284,7 +295,7 @@ class _InfoTile extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: _mutedGray,
+                  color: _earthMuted,
                 ),
               ),
               const SizedBox(height: 1),
@@ -295,7 +306,7 @@ class _InfoTile extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: _titleDark,
+                  color: _espresso,
                 ),
               ),
             ],

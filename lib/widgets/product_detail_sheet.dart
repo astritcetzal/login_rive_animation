@@ -14,10 +14,12 @@ class ProductDetailSheet extends StatelessWidget {
     required this.onEdit,
   });
 
-  static const Color _bgCream = Color(0xFFFDFBF9);
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF8E8E93);
+  static const Color _bgCream = Color(0xFFF9FAF7);
+  static const Color _green = Color(0xFF6BB359);
+  static const Color _darkGreen = Color(0xFF4E8F3E);
+  static const Color _espresso = Color(0xFF1E241E);
+  static const Color _earthMuted = Color(0xFF5F6B5E);
+  static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final String imageUrl;
   final String name;
@@ -83,7 +85,7 @@ class ProductDetailSheet extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: _espresso.withValues(alpha: 0.2),
+                  color: _sandBorder,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -91,10 +93,10 @@ class ProductDetailSheet extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxImageHeight),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 child: Container(
                   width: double.infinity,
-                  color: const Color(0xFFF4EFEA),
+                  color: const Color(0xFFE8F3E5),
                   child: Image.network(
                     imageUrl,
                     fit: BoxFit.contain,
@@ -103,7 +105,7 @@ class ProductDetailSheet extends StatelessWidget {
                       child: Icon(
                         Icons.image_not_supported,
                         size: 48,
-                        color: _mutedGray,
+                        color: _earthMuted,
                       ),
                     ),
                   ),
@@ -123,7 +125,7 @@ class ProductDetailSheet extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
-                          color: _titleDark,
+                          color: _espresso,
                           height: 1.2,
                         ),
                       ),
@@ -133,7 +135,7 @@ class ProductDetailSheet extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: _mutedGray,
+                          color: _earthMuted,
                         ),
                       ),
                     ],
@@ -149,7 +151,7 @@ class ProductDetailSheet extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
-                color: _espresso,
+                color: _darkGreen,
               ),
             ),
             const SizedBox(height: 20),
@@ -157,11 +159,11 @@ class ProductDetailSheet extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onEdit,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _espresso,
+                  backgroundColor: _green,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(28),
                   ),
                 ),
                 icon: const Icon(Icons.edit_outlined),
@@ -174,13 +176,13 @@ class ProductDetailSheet extends StatelessWidget {
               FilledButton(
                 onPressed: isAvailable ? onAddToCart : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _espresso,
+                  backgroundColor: _green,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFFFFF3E0),
-                  disabledForegroundColor: const Color(0xFFE65100),
+                  disabledBackgroundColor: const Color(0xFFFFF4E0),
+                  disabledForegroundColor: const Color(0xFFD98A1A),
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(28),
                   ),
                 ),
                 child: Text(

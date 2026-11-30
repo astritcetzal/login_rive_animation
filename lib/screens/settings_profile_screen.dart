@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../services/api_client.dart';
+import '../services/session_service.dart';
 import 'login_screen.dart';
 
 class SettingsProfileScreen extends StatefulWidget {
@@ -102,33 +103,37 @@ class _SettingsProfileScreenState extends State<SettingsProfileScreen> {
                   createdAt: createdAt,
                   photoUrl: photoUrl,
                   initials: _initialsFrom(displayName),
+                  isAdmin: SessionService.instance.isAdmin,
                 ),
                 const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _isSigningOut ? null : _signOut,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _espresso,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                SizedBox(
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: _isSigningOut ? null : _signOut,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF3A1D24),
+                      foregroundColor: Colors.white,
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                  ),
-                  icon: _isSigningOut
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.logout_rounded),
-                  label: Text(
-                    _isSigningOut ? 'Cerrando sesión...' : 'Cerrar sesión',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                    icon: _isSigningOut
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.logout_rounded),
+                    label: Text(
+                      _isSigningOut ? 'Cerrando sesión...' : 'Cerrar sesión',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -149,9 +154,10 @@ class _ProfileBadgeCard extends StatelessWidget {
     required this.createdAt,
     required this.photoUrl,
     required this.initials,
+    required this.isAdmin,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
+  static const Color _espresso = Color(0xFF3A1D24);
   static const Color _titleDark = Color(0xFF1E1E1E);
 
   final String displayName;
@@ -160,6 +166,7 @@ class _ProfileBadgeCard extends StatelessWidget {
   final String createdAt;
   final String? photoUrl;
   final String initials;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -182,21 +189,44 @@ class _ProfileBadgeCard extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            color: const Color(0xFFEAF2F8),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFFF6E7EB),
+                  Color(0xFFEAF2F8),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 42,
-                  backgroundColor: _espresso,
-                  foregroundImage: hasPhoto ? NetworkImage(photoUrl!) : null,
-                  onForegroundImageError: hasPhoto ? (_, __) {} : null,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                Container(
+                  padding: const EdgeInsets.all(3.5),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: 42,
+                    backgroundColor: _espresso,
+                    foregroundImage: hasPhoto ? NetworkImage(photoUrl!) : null,
+                    onForegroundImageError: hasPhoto ? (_, __) {} : null,
+                    child: Text(
+                      initials,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -217,14 +247,38 @@ class _ProfileBadgeCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    color: _espresso.withValues(alpha: 0.75),
+                    color: _espresso.withValues(alpha: 0.78),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isAdmin
+                        ? _espresso
+                        : Colors.white.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: _espresso.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: Text(
+                    isAdmin ? 'Administrador' : 'Cliente',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: isAdmin ? Colors.white : _espresso,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(18),
             child: Column(
               children: [
                 _BadgeDetailRow(
@@ -232,14 +286,14 @@ class _ProfileBadgeCard extends StatelessWidget {
                   label: 'Correo electrónico',
                   value: email,
                 ),
-                const Divider(height: 22),
+                const SizedBox(height: 10),
                 _BadgeDetailRow(
                   icon: Icons.fingerprint_rounded,
                   label: 'UID de Firebase',
                   value: uid,
                   selectable: true,
                 ),
-                const Divider(height: 22),
+                const SizedBox(height: 10),
                 _BadgeDetailRow(
                   icon: Icons.calendar_today_rounded,
                   label: 'Cuenta creada',
@@ -262,7 +316,7 @@ class _BadgeDetailRow extends StatelessWidget {
     this.selectable = false,
   });
 
-  static const Color _espresso = Color(0xFF331B24);
+  static const Color _espresso = Color(0xFF3A1D24);
   static const Color _titleDark = Color(0xFF1E1E1E);
   static const Color _mutedGray = Color(0xFF8E8E93);
 
@@ -273,53 +327,63 @@ class _BadgeDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF5E8EC),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 18, color: _espresso),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDFBF9),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: _espresso.withValues(alpha: 0.08),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: _mutedGray,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5E8EC),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 18, color: _espresso),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: _mutedGray,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              selectable
-                  ? SelectableText(
-                      value,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _titleDark,
+                const SizedBox(height: 2),
+                selectable
+                    ? SelectableText(
+                        value,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _titleDark,
+                        ),
+                      )
+                    : Text(
+                        value,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: _titleDark,
+                        ),
                       ),
-                    )
-                  : Text(
-                      value,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: _titleDark,
-                      ),
-                    ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

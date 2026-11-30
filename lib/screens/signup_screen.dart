@@ -252,23 +252,36 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               // Botón Registrar
               SizedBox(
-                height: 50,
+                height: 52,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromARGB(255, 255, 139, 45),
+                    backgroundColor: const Color(0xFF3A1D24),
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        const Color(0xFF3A1D24).withValues(alpha: 0.6),
+                    elevation: 4,
+                    shadowColor:
+                        const Color(0xFF3A1D24).withValues(alpha: 0.35),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: _isLoading ? null : _onRegister,
                   child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text(
                           'Registrarme',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
                           ),
                         ),
                 ),

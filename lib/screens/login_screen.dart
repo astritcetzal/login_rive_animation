@@ -295,7 +295,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (!sending) sendReset();
                     },
                     decoration: InputDecoration(
-                      hintText: 'Email',
+                      hintText: 'Correo electrónico',
                       prefixIcon: const Icon(Icons.email),
                       errorText: error,
                       border: OutlineInputBorder(
@@ -422,7 +422,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   },
                   decoration: InputDecoration(
                     //4.9 Sin errorText individual en Login (OWASP)
-                    hintText: "Email",
+                    hintText: "Correo electrónico",
                     prefixIcon: const Icon(Icons.email),
                     border: OutlineInputBorder(
                       //propiedas para redondear los bordes
@@ -451,7 +451,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   obscureText: _isObscure,
                   decoration: InputDecoration(
                     //4.9 Sin errorText individual en Login (OWASP)
-                    hintText: "Password",
+                    hintText: "Contraseña",
                     prefixIcon: const Icon(Icons.lock),
                     suffixIcon: IconButton(
                       onPressed: () {
@@ -493,40 +493,65 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _isLoading ? null : _showForgotPasswordDialog,
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     child: const Text(
-                      "Forgot password?",
+                      "¿Olvidaste tu contraseña?",
                       style: TextStyle(decoration: TextDecoration.underline),
                     ),
                   ),
                 ),
                 const SizedBox(height: 10),
-                MaterialButton(
-                  minWidth: screenSize.width,
-                  height: 50,
-                  color: const Color.fromARGB(255, 204, 248, 42),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                SizedBox(
+                  width: screenSize.width,
+                  height: 52,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF3A1D24),
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor:
+                          const Color(0xFF3A1D24).withValues(alpha: 0.6),
+                      elevation: 4,
+                      shadowColor:
+                          const Color(0xFF3A1D24).withValues(alpha: 0.35),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: _isLoading ? null : _onLogin,
+                    //5.9 Mostrar CircularProgressIndicador si está cargando, o el texto Login
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            "Iniciar sesión",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
                   ),
-                  onPressed: _isLoading ? null : _onLogin,
-                  //5.9 Mostrar CircularProgressIndicador si está cargando, o el texto Login
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Color.fromARGB(255, 20, 152, 192))
-                      : const Text(
-                          "Login",
-                          style: TextStyle(color: Colors.white, fontSize: 18),
-                        ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: screenSize.width,
-                  height: 50,
+                  height: 52,
                   child: OutlinedButton.icon(
                     onPressed: _isLoading ? null : _onGoogleSignIn,
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF1E1E1E),
-                      side: const BorderSide(color: Color(0xFFDADCE0)),
+                      backgroundColor: const Color(0xFFFFFFFF),
+                      foregroundColor: const Color(0xFF2B1B1E),
+                      side: const BorderSide(
+                        color: Color(0xFFD6CCC8),
+                        width: 1.2,
+                      ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     icon: const GoogleLogo(size: 20),
@@ -535,6 +560,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
+                        color: Color(0xFF2B1B1E),
                       ),
                     ),
                   ),
@@ -545,8 +571,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Don't have an account?"),
-                      const SizedBox(width: 10),
+                      const Text("¿No tienes cuenta?"),
+                      const SizedBox(width: 6),
                       TextButton(
                         onPressed: () {
                           Navigator.push(
@@ -554,12 +580,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             MaterialPageRoute(builder: (_)=> const SignUpScreen()),
                           );
                         },
-                        child: Text(
-                          "Register",
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF8C2D38),
+                        ),
+                        child: const Text(
+                          "Regístrate",
                           style: TextStyle(
-                            color: Color.fromARGB(255, 255, 45, 220),
+                            color: Color(0xFF8C2D38),
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.underline,
+                            decorationColor: Color(0xFF8C2D38),
                           ),
                         ),
                       ),

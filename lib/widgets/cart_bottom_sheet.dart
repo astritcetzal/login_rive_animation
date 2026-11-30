@@ -1,10 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' hide Image;
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
-import '../services/session_service.dart';
 import '../services/session_service.dart';
 
 typedef _TableOption = ({

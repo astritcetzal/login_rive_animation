@@ -362,6 +362,18 @@ class _LoginScreenState extends State<LoginScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               children: [
+                const SizedBox(height: 12),
+                const Text(
+                  'Cocina Mexicana',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF2B1B1E),
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
                 SizedBox(
                   width: screenSize.width,
                   height: 200,

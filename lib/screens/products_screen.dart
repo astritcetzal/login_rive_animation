@@ -464,14 +464,29 @@ class _ProductsScreenState extends State<ProductsScreen> {
             child: Row(
               children: [
                 const Expanded(
-                  child: Text(
-                    '¿Qué se te antoja hoy?',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: _titleDark,
-                      letterSpacing: -0.5,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'COCINA MEXICANA',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                          color: Color(0xFF8C2D38),
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        '¿Qué se te antoja hoy?',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          color: _titleDark,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),

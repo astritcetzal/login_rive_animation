@@ -408,7 +408,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ClipPath(
                 clipper: _TopOrganicWaveClipper(),
                 child: Container(
-                  height: 290,
+                  height: 340,
                   decoration: const BoxDecoration(
                     color: Color(0xFFE8F3E5),
                   ),
@@ -434,7 +434,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 4),
                     SizedBox(
                       width: screenSize.width,
-                      height: 200,
+                      height: 250,
                       child: RiveAnimation.asset(
                         'assets/login-ver2.riv',
                         stateMachines: ['State Machine 1'],

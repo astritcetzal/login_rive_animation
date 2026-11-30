@@ -29,3 +29,6 @@ flutter:
     - assets/
     - assets/login-bear-animation.riv
     - assets/.env/.env
+    - assets/credit_card.riv
+    
+

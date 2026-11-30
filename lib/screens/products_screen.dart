@@ -6,11 +6,12 @@ import '../services/cart_service.dart';
 import '../services/session_service.dart';
 import '../widgets/cart_bottom_sheet.dart';
 import '../widgets/error_view.dart';
+import '../widgets/product_card.dart';
+import '../widgets/product_detail_sheet.dart';
+import '../widgets/product_form_sheet.dart';
 import 'login_screen.dart';
 import 'purchases_screen.dart';
 import 'settings_profile_screen.dart';
-
-typedef _CategoryOption = ({int id, String name});
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -115,32 +116,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _openProductDetail(dynamic product) async {
-    final isAvailable = _isAvailable(product);
-    final isAdmin = SessionService.instance.isAdmin;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _bgCream,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) => _ProductDetailSheet(
-        imageUrl: product['imageUrl']?.toString() ?? '',
-        name: _productName(product),
-        category: _categoryName(product),
-        price: _formatPrice(product['price']),
-        isAvailable: isAvailable,
-        isAdmin: isAdmin,
-        onAddToCart: () {
-          Navigator.pop(sheetContext);
-          _addToCart(product);
-        },
-        onEdit: () {
-          Navigator.pop(sheetContext);
-          _openProductForm(product: product);
-        },
-      ),
+    await ProductDetailSheet.show(
+      context,
+      imageUrl: product['imageUrl']?.toString() ?? '',
+      name: _productName(product),
+      category: _categoryName(product),
+      price: _formatPrice(product['price']),
+      isAvailable: _isAvailable(product),
+      isAdmin: SessionService.instance.isAdmin,
+      onAddToCart: () => _addToCart(product),
+      onEdit: () => _openProductForm(product: product),
     );
   }
 
@@ -173,8 +158,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   int? _categoryId(dynamic product) {
     final category = product['category'];
-    final raw = (category is Map ? (category['categoryId'] ?? category['id']) : null) ??
-        product['categoryId'];
+    final raw =
+        (category is Map ? (category['categoryId'] ?? category['id']) : null) ??
+            product['categoryId'];
     if (raw is int) return raw;
     return int.tryParse(raw?.toString() ?? '');
   }
@@ -247,9 +233,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return categories;
   }
 
-  List<_CategoryOption> _extractCategoryOptions(List<dynamic> products) {
+  List<CategoryOption> _extractCategoryOptions(List<dynamic> products) {
     final seenIds = <int>{};
-    final options = <_CategoryOption>[];
+    final options = <CategoryOption>[];
 
     for (final product in products) {
       final id = _categoryId(product);
@@ -291,27 +277,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final categoryOptions = _extractCategoryOptions(_latestProducts);
     final availabilityKey = _availabilityKey(product);
 
-    final result = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: _bgCream,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => _ProductFormSheet(
-        isEditing: isEditing,
-        productId: productId,
-        initialName: isEditing ? _productName(product) : '',
-        initialPrice: isEditing ? '${product['price'] ?? ''}' : '',
-        initialCategoryId: isEditing
-            ? _categoryId(product)
-            : (categoryOptions.isNotEmpty ? categoryOptions.first.id : null),
-        initialImageUrl:
-            isEditing ? (product['imageUrl']?.toString() ?? '') : '',
-        initialAvailable: isEditing ? _isAvailable(product) : true,
-        availabilityKey: availabilityKey,
-        categoryOptions: categoryOptions,
-      ),
+    final result = await ProductFormSheet.show(
+      context,
+      isEditing: isEditing,
+      productId: productId,
+      initialName: isEditing ? _productName(product) : '',
+      initialPrice: isEditing ? '${product['price'] ?? ''}' : '',
+      initialCategoryId: isEditing
+          ? _categoryId(product)
+          : (categoryOptions.isNotEmpty ? categoryOptions.first.id : null),
+      initialImageUrl: isEditing ? (product['imageUrl']?.toString() ?? '') : '',
+      initialAvailable: isEditing ? _isAvailable(product) : true,
+      availabilityKey: availabilityKey,
+      categoryOptions: categoryOptions,
     );
 
     if (!mounted || result == null) return;
@@ -586,21 +564,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               itemCount: filteredProducts.length,
                               itemBuilder: (context, index) {
                                 final product = filteredProducts[index];
-                                final isAvailable = _isAvailable(product);
-
-                                return _ProductGridCard(
-                                  imageUrl:
-                                      product['imageUrl']?.toString() ?? '',
-                                  name: _productName(product),
-                                  category: _categoryName(product),
-                                  price: _formatPrice(product['price']),
-                                  isAvailable: isAvailable,
+                                return ProductCard(
+                                  product: product,
                                   isAdmin: isAdmin,
                                   onTap: () => _openProductDetail(product),
+                                  onAddToCart: () => _addToCart(product),
                                   onEdit: () =>
                                       _openProductForm(product: product),
                                   onDelete: () => _confirmAndDelete(product),
-                                  onAddToCart: () => _addToCart(product),
                                 );
                               },
                             ),
@@ -612,284 +583,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProductFormSheet extends StatefulWidget {
-  const _ProductFormSheet({
-    required this.isEditing,
-    required this.productId,
-    required this.initialName,
-    required this.initialPrice,
-    required this.initialCategoryId,
-    required this.initialImageUrl,
-    required this.initialAvailable,
-    required this.availabilityKey,
-    required this.categoryOptions,
-  });
-
-  final bool isEditing;
-  final int? productId;
-  final String initialName;
-  final String initialPrice;
-  final int? initialCategoryId;
-  final String initialImageUrl;
-  final bool initialAvailable;
-  final String availabilityKey;
-  final List<_CategoryOption> categoryOptions;
-
-  @override
-  State<_ProductFormSheet> createState() => _ProductFormSheetState();
-}
-
-class _ProductFormSheetState extends State<_ProductFormSheet> {
-  static const Color _espresso = Color(0xFF331B24);
-
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController;
-  late final TextEditingController _priceController;
-  late final TextEditingController _categoryIdController;
-  late final TextEditingController _imageUrlController;
-
-  int? _selectedCategoryId;
-  late bool _isAvailable;
-  bool _isSaving = false;
-  String? _errorText;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.initialName);
-    _priceController = TextEditingController(text: widget.initialPrice);
-    _selectedCategoryId = widget.initialCategoryId;
-    _categoryIdController = TextEditingController(
-      text: widget.initialCategoryId?.toString() ?? '',
-    );
-    _imageUrlController = TextEditingController(text: widget.initialImageUrl);
-    _isAvailable = widget.initialAvailable;
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _priceController.dispose();
-    _categoryIdController.dispose();
-    _imageUrlController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-
-    final price = double.tryParse(_priceController.text.trim());
-    final categoryId = widget.categoryOptions.isNotEmpty
-        ? _selectedCategoryId
-        : int.tryParse(_categoryIdController.text.trim());
-
-    if (price == null || categoryId == null) return;
-
-    setState(() {
-      _isSaving = true;
-      _errorText = null;
-    });
-
-    final payload = <String, dynamic>{
-      'name': _nameController.text.trim(),
-      'price': price,
-      'categoryId': categoryId,
-      'imageUrl': _imageUrlController.text.trim(),
-      widget.availabilityKey: _isAvailable,
-    };
-
-    try {
-      if (widget.isEditing && widget.productId != null) {
-        await ApiClient.updateProduct(widget.productId!, payload);
-      } else {
-        await ApiClient.createProduct(payload);
-      }
-      if (!mounted) return;
-      Navigator.pop(context, 'saved');
-    } on ApiForbiddenException {
-      if (!mounted) return;
-      Navigator.pop(context, 'forbidden');
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _errorText = 'Error al guardar: $e';
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    final bottomPadding =
-        mediaQuery.viewInsets.bottom + mediaQuery.viewPadding.bottom + 24;
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, bottomPadding),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.isEditing ? 'Editar platillo' : 'Nuevo platillo',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E1E1E),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre del platillo',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Ingresa el nombre'
-                    : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _priceController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Precio',
-                  prefixText: '\$ ',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  final parsed = double.tryParse(value?.trim() ?? '');
-                  if (parsed == null || parsed <= 0) {
-                    return 'Ingresa un precio válido';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              if (widget.categoryOptions.isNotEmpty)
-                DropdownButtonFormField<int>(
-                  initialValue: widget.categoryOptions
-                          .any((c) => c.id == _selectedCategoryId)
-                      ? _selectedCategoryId
-                      : widget.categoryOptions.first.id,
-                  decoration: const InputDecoration(
-                    labelText: 'Categoría',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: widget.categoryOptions
-                      .map(
-                        (cat) => DropdownMenuItem<int>(
-                          value: cat.id,
-                          child: Text(cat.name),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedCategoryId = value;
-                    });
-                  },
-                )
-              else
-                TextFormField(
-                  controller: _categoryIdController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'ID de categoría',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    final parsed = int.tryParse(value?.trim() ?? '');
-                    if (parsed == null || parsed <= 0) {
-                      return 'Ingresa un ID de categoría válido';
-                    }
-                    return null;
-                  },
-                ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _imageUrlController,
-                keyboardType: TextInputType.url,
-                decoration: const InputDecoration(
-                  labelText: 'URL de imagen (Supabase)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text(
-                  'Disponibilidad',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  _isAvailable ? 'Disponible' : 'Agotado',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: _isAvailable
-                        ? const Color(0xFF1F7A3E)
-                        : const Color(0xFFE65100),
-                  ),
-                ),
-                activeThumbColor: const Color(0xFF1F7A3E),
-                value: _isAvailable,
-                onChanged: (value) {
-                  setState(() {
-                    _isAvailable = value;
-                  });
-                },
-              ),
-              if (_errorText != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _errorText!,
-                  style: const TextStyle(
-                    color: Color(0xFFB42318),
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _isSaving ? null : _submit,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _espresso,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: _isSaving
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Text(
-                        widget.isEditing
-                            ? 'Guardar cambios'
-                            : 'Registrar platillo',
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
     );
   }
 }
@@ -1012,385 +705,6 @@ class _SearchAndFilterBar extends StatelessWidget {
         ),
         const SizedBox(height: 12),
       ],
-    );
-  }
-}
-
-class _ProductGridCard extends StatelessWidget {
-  const _ProductGridCard({
-    required this.imageUrl,
-    required this.name,
-    required this.category,
-    required this.price,
-    required this.isAvailable,
-    required this.isAdmin,
-    required this.onTap,
-    required this.onEdit,
-    required this.onDelete,
-    required this.onAddToCart,
-  });
-
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _mutedGray = Color(0xFF8E8E93);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-
-  final String imageUrl;
-  final String name;
-  final String category;
-  final String price;
-  final bool isAvailable;
-  final bool isAdmin;
-  final VoidCallback onTap;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-  final VoidCallback onAddToCart;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                children: [
-                  Container(
-                    height: 120,
-                    width: double.infinity,
-                    color: const Color(0xFFF3EFEA),
-                    child: Image.network(
-                      imageUrl,
-                      height: 120,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stack) => const Icon(
-                        Icons.image_not_supported,
-                        size: 36,
-                        color: _mutedGray,
-                      ),
-                    ),
-                  ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: _AvailabilityBadge(isAvailable: isAvailable),
-              ),
-            ],
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 10, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: _titleDark,
-                      height: 1.18,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    category,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: _mutedGray,
-                    ),
-                  ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      if (isAdmin) ...[
-                        IconButton(
-                          tooltip: 'Editar',
-                          onPressed: onEdit,
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            size: 18,
-                            color: _espresso,
-                          ),
-                          constraints: const BoxConstraints(),
-                          padding: const EdgeInsets.all(6),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        IconButton(
-                          tooltip: 'Eliminar',
-                          onPressed: onDelete,
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 18,
-                            color: Color(0xFFB42318),
-                          ),
-                          constraints: const BoxConstraints(),
-                          padding: const EdgeInsets.all(6),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ] else
-                        FilledButton.icon(
-                          onPressed: isAvailable ? onAddToCart : null,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: _espresso,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: const Color(0xFFFFF3E0),
-                            disabledForegroundColor: const Color(0xFFE65100),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          icon: Icon(
-                            isAvailable
-                                ? Icons.add_rounded
-                                : Icons.block_rounded,
-                            size: 15,
-                          ),
-                          label: Text(isAvailable ? 'Agregar' : 'Agotado'),
-                        ),
-                      const Spacer(),
-                      Text(
-                        price,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: _espresso,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProductDetailSheet extends StatelessWidget {
-  const _ProductDetailSheet({
-    required this.imageUrl,
-    required this.name,
-    required this.category,
-    required this.price,
-    required this.isAvailable,
-    required this.isAdmin,
-    required this.onAddToCart,
-    required this.onEdit,
-  });
-
-  static const Color _espresso = Color(0xFF331B24);
-  static const Color _titleDark = Color(0xFF1E1E1E);
-  static const Color _mutedGray = Color(0xFF8E8E93);
-
-  final String imageUrl;
-  final String name;
-  final String category;
-  final String price;
-  final bool isAvailable;
-  final bool isAdmin;
-  final VoidCallback onAddToCart;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxImageHeight = MediaQuery.of(context).size.height * 0.45;
-    final bottomPadding = MediaQuery.of(context).viewPadding.bottom + 20;
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 16, 20, bottomPadding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: _espresso.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxImageHeight),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: double.infinity,
-                  color: const Color(0xFFF4EFEA),
-                  child: Image.network(
-                    imageUrl,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stack) => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Icon(
-                        Icons.image_not_supported,
-                        size: 48,
-                        color: _mutedGray,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: _titleDark,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        category,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: _mutedGray,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                _AvailabilityBadge(isAvailable: isAvailable),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              price,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: _espresso,
-              ),
-            ),
-            const SizedBox(height: 20),
-            if (isAdmin)
-              FilledButton.icon(
-                onPressed: onEdit,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _espresso,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text(
-                  'Editar platillo',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-              )
-            else
-              FilledButton(
-                onPressed: isAvailable ? onAddToCart : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _espresso,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFFFFF3E0),
-                  disabledForegroundColor: const Color(0xFFE65100),
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text(
-                  isAvailable ? '+ Agregar a mi canasta' : 'Agotado',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AvailabilityBadge extends StatelessWidget {
-  const _AvailabilityBadge({required this.isAvailable});
-
-  final bool isAvailable;
-
-  @override
-  Widget build(BuildContext context) {
-    final bgColor =
-        isAvailable ? const Color(0xFFE7F6EC) : const Color(0xFFFFF3E0);
-    final textColor =
-        isAvailable ? const Color(0xFF1F7A3E) : const Color(0xFFE65100);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 4,
-            offset: const Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Text(
-        isAvailable ? 'Disponible' : 'Agotado',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: textColor,
-        ),
-      ),
     );
   }
 }

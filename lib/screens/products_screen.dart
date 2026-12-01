@@ -548,8 +548,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 if (snapshot.hasError) {
                   return ErrorView(
                     title: 'Servidor no disponible',
-                    message: 'No pudimos cargar el menú en este momento.\n'
-                        'Verifica que el servidor esté encendido e inténtalo de nuevo.',
+                    message:
+                        'No pudimos conectar con el servicio en este momento. Verifica tu conexión e inténtalo de nuevo.',
                     onRetry: _retry,
                   );
                 }

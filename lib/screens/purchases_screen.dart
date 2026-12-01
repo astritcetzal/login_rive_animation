@@ -251,8 +251,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
             return ErrorView(
               title: isNetwork ? 'Servidor no disponible' : 'Error del servidor',
               message: isNetwork
-                  ? 'No pudimos cargar los pedidos en este momento.\n'
-                      'Verifica que el servidor esté encendido e inténtalo de nuevo.'
+                  ? 'No pudimos conectar con el servicio en este momento. Verifica tu conexión e inténtalo de nuevo.'
                   : error.toString(),
               onRetry: _retry,
             );
@@ -284,9 +283,25 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
               }
 
               if (index == headerCount - 1) {
+                if (isAdmin) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Historial de órdenes',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: _espresso,
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 return _PurchasesHeaderBanner(
                   orderCount: purchases.length,
-                  title: isAdmin ? 'Reporte de Ventas' : 'Mis Pedidos',
+                  title: 'Mis Pedidos',
                 );
               }
 

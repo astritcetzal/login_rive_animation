@@ -1,5 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../services/api_client.dart';
 import '../services/session_service.dart';
 import '../widgets/error_view.dart';
@@ -8,6 +8,7 @@ import '../widgets/order_card.dart';
 typedef _PurchasesData = ({
   List<dynamic> purchases,
   Map<String, dynamic>? salesReport,
+  int clientsCount,
 });
 
 class PurchasesScreen extends StatefulWidget {
@@ -32,6 +33,10 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   }
 
   Future<_PurchasesData> _loadData() async {
+    if (SessionService.instance.idCliente == null) {
+      await SessionService.instance.syncCurrentUser();
+    }
+
     if (SessionService.instance.isAdmin) {
       final orders = await ApiClient.getOrders();
       Map<String, dynamic>? report;
@@ -40,13 +45,80 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       } catch (_) {
         report = null;
       }
-      return (purchases: orders, salesReport: report);
+
+      List<dynamic>? clients;
+      try {
+        clients = await ApiClient.getClients();
+      } catch (_) {
+        clients = null;
+      }
+
+      final clientsCount = _countClientsFromEndpoints(clients, orders);
+      return (
+        purchases: orders,
+        salesReport: report,
+        clientsCount: clientsCount,
+      );
     }
 
-    final sessionOrders = SessionService.instance.sessionOrdersForUser(
-      FirebaseAuth.instance.currentUser?.uid,
-    );
-    return (purchases: sessionOrders, salesReport: null);
+    final int? clientId = SessionService.instance.idCliente;
+    if (clientId == null) {
+      throw StateError(
+        'No se obtuvo idCliente desde POST /clients/sync.',
+      );
+    }
+
+    final clientOrders = await ApiClient.getOrdersByClient(clientId);
+    return (purchases: clientOrders, salesReport: null, clientsCount: 0);
+  }
+
+  int _countClientsFromEndpoints(
+    List<dynamic>? clients,
+    List<dynamic> orders,
+  ) {
+    if (clients != null && clients.isNotEmpty) {
+      final hasRoleField = clients.any(
+        (c) => c is Map && (c['rol'] ?? c['role']) != null,
+      );
+
+      if (hasRoleField) {
+        return clients.where((c) {
+          if (c is! Map) return false;
+          final rol = (c['rol'] ?? c['role'])?.toString().trim().toUpperCase();
+          final isAdminFlag = c['isAdmin'] == true || c['admin'] == true;
+          return rol == 'CLIENTE' && !isAdminFlag;
+        }).length;
+      }
+
+      final adminEmail =
+          (dotenv.env['ADMIN_EMAIL'] ?? '').trim().toLowerCase();
+      if (adminEmail.isNotEmpty) {
+        return clients.where((c) {
+          if (c is! Map) return false;
+          final isAdminFlag = c['isAdmin'] == true || c['admin'] == true;
+          final email = (c['email'] ?? c['correo'] ?? '')
+              .toString()
+              .trim()
+              .toLowerCase();
+          return !isAdminFlag && email != adminEmail;
+        }).length;
+      }
+    }
+
+    final uniqueClientIds = <int>{};
+    for (final order in orders) {
+      if (order is! Map) continue;
+      final rawId = order['clientId'] ??
+          order['idCliente'] ??
+          (order['client'] is Map
+              ? (order['client']['idCliente'] ??
+                  order['client']['clientId'] ??
+                  order['client']['id'])
+              : null);
+      final id = rawId is int ? rawId : int.tryParse(rawId?.toString() ?? '');
+      if (id != null) uniqueClientIds.add(id);
+    }
+    return uniqueClientIds.length;
   }
 
   void _retry() {
@@ -207,6 +279,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 return _SalesReportCard(
                   report: salesReport,
                   fallbackOrdersCount: purchases.length,
+                  clientsCount: data?.clientsCount ?? 0,
                 );
               }
 
@@ -315,12 +388,14 @@ class _SalesReportCard extends StatelessWidget {
   const _SalesReportCard({
     required this.report,
     required this.fallbackOrdersCount,
+    required this.clientsCount,
   });
 
   static const Color _darkGreen = Color(0xFF4E8F3E);
 
   final Map<String, dynamic> report;
   final int fallbackOrdersCount;
+  final int clientsCount;
 
   String _formatMoney(dynamic raw) {
     final value = raw is num
@@ -344,11 +419,6 @@ class _SalesReportCard extends StatelessWidget {
     final totalOrders = report['totalOrders'] ??
         report['totalPedidos'] ??
         report['ordersCount'];
-    final totalClients = report['totalClients'] ??
-        report['registeredClients'] ??
-        report['clientesRegistrados'] ??
-        report['clientsCount'] ??
-        0;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -391,7 +461,7 @@ class _SalesReportCard extends StatelessWidget {
               Expanded(
                 child: _ReportMetric(
                   label: 'Clientes',
-                  value: totalClients.toString(),
+                  value: clientsCount.toString(),
                 ),
               ),
             ],

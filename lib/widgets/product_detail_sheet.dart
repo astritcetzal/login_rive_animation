@@ -155,44 +155,86 @@ class ProductDetailSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            if (isAdmin)
-              FilledButton.icon(
-                onPressed: onEdit,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _green,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _espresso,
+                      side: const BorderSide(color: _sandBorder, width: 1.5),
+                      minimumSize: const Size.fromHeight(50),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'Cancelar',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text(
-                  'Editar platillo',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-              )
-            else
-              FilledButton(
-                onPressed: isAvailable ? onAddToCart : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _green,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFFFFF4E0),
-                  disabledForegroundColor: const Color(0xFFD98A1A),
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 1,
+                  child: ElevatedButton(
+                    onPressed:
+                        isAdmin ? onEdit : (isAvailable ? onAddToCart : null),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _green,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFFFFF4E0),
+                      disabledForegroundColor: const Color(0xFFD98A1A),
+                      elevation: 0,
+                      minimumSize: const Size.fromHeight(50),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: isAdmin
+                          ? const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.edit_outlined, size: 18),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Editar platillo',
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Text(
+                              isAvailable ? '+ Agregar a canasta' : 'Agotado',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                    ),
                   ),
                 ),
-                child: Text(
-                  isAvailable ? '+ Agregar a mi canasta' : 'Agotado',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              ],
+            ),
           ],
         ),
       ),

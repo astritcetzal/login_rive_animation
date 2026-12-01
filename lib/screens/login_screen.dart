@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
+import '../services/session_service.dart';
 import 'package:rive/rive.dart';
 import 'dart:async'; //3.1 Importar el Timer
 //5.1 Importar Firebase Auth y la pantalla de productos
@@ -94,13 +95,13 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    // 2) Login en el backend del restaurante con las credenciales configuradas
+    // 2) Login en el backend del restaurante y sincronización de perfil/rol
     // Si Spring Boot no responde, permitimos entrar con rol por defecto
     try {
       await ApiClient.loginWithEnvCredentials();
+      await SessionService.instance.syncCurrentUser();
     } catch (e) {
       debugPrint('Spring Boot no disponible tras login de Firebase: $e');
-    } finally {
       ApiClient.assignDefaultRole(email);
     }
 
@@ -166,9 +167,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
       try {
         await ApiClient.loginWithEnvCredentials();
+        await SessionService.instance.syncCurrentUser();
       } catch (e) {
         debugPrint('Spring Boot no disponible tras Google Sign-In: $e');
-      } finally {
         ApiClient.assignDefaultRole(googleUser.email);
       }
 
@@ -408,9 +409,9 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ClipPath(
                 clipper: _TopOrganicWaveClipper(),
                 child: Container(
-                  height: 340,
+                  height: 192,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFE8F3E5),
+                    color: Color(0xFFEAF3E8),
                   ),
                 ),
               ),
@@ -420,41 +421,78 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Cocina Mexicana',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1E241E),
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
                     SizedBox(
                       width: screenSize.width,
-                      height: 250,
-                      child: RiveAnimation.asset(
-                        'assets/login-ver2.riv',
-                        stateMachines: ['State Machine 1'],
-                        //1.2 Vincular la animación
-                        onInit: (artboard) {
-                          _controller = StateMachineController.fromArtboard(
-                            artboard,
-                            'State Machine 1',
-                          );
-                          //1.3 Verificar que inició bien
-                          if (_controller == null) return;
-                          //Agregar el controlador al escenario
-                          artboard.addController(_controller!);
-                          //1.4 Vincular las variabnles
-                          _isChecking = _controller!.findSMI('isFocus');
-                          _isHandsUp = _controller!.findSMI('IsPassword');
-                          _trigSuccess = _controller!.findSMI('login_success');
-                          _trigFail = _controller!.findSMI('login_fail');
-                          _numLook = _controller!.findSMI('eye_track');
-                        },
+                      height: 280,
+                      child: Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: SizedBox(
+                              width: screenSize.width,
+                              height: 250,
+                              child: RiveAnimation.asset(
+                                'assets/login-ver2.riv',
+                                stateMachines: ['State Machine 1'],
+                                //1.2 Vincular la animación
+                                onInit: (artboard) {
+                                  _controller =
+                                      StateMachineController.fromArtboard(
+                                    artboard,
+                                    'State Machine 1',
+                                  );
+                                  //1.3 Verificar que inició bien
+                                  if (_controller == null) return;
+                                  //Agregar el controlador al escenario
+                                  artboard.addController(_controller!);
+                                  //1.4 Vincular las variabnles
+                                  _isChecking =
+                                      _controller!.findSMI('isFocus');
+                                  _isHandsUp =
+                                      _controller!.findSMI('IsPassword');
+                                  _trigSuccess =
+                                      _controller!.findSMI('login_success');
+                                  _trigFail =
+                                      _controller!.findSMI('login_fail');
+                                  _numLook =
+                                      _controller!.findSMI('eye_track');
+                                },
+                              ),
+                            ),
+                          ),
+                          const Positioned(
+                            top: 16,
+                            left: 0,
+                            right: 0,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'SABOR TRADICIONAL',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.6,
+                                    color: Color(0xFF3A7D44),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Cocina Mexicana',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF1E241E),
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     //para separar elementos
@@ -742,6 +780,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Inicia sesión para ordenar tus platillos favoritos',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Color(0xFF6B7268),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),
@@ -769,18 +817,12 @@ class _TopOrganicWaveClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
-    path.lineTo(0, size.height - 46);
+    path.lineTo(0, size.height - 24);
     path.quadraticBezierTo(
-      size.width * 0.25,
-      size.height,
-      size.width * 0.55,
-      size.height - 28,
-    );
-    path.quadraticBezierTo(
-      size.width * 0.82,
-      size.height - 52,
+      size.width * 0.5,
+      size.height + 24,
       size.width,
-      size.height - 16,
+      size.height - 24,
     );
     path.lineTo(size.width, 0);
     path.close();

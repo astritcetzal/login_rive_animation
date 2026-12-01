@@ -142,6 +142,30 @@ class ApiClient {
     return _decodeMutationResponse(response);
   }
 
+  static Future<Map<String, dynamic>> syncClient({
+    required String firebaseUid,
+    required String email,
+    required String nombre,
+  }) async {
+    final response = await _executeWithTokenRetry(
+      () => http
+          .post(
+            Uri.parse('$baseUrl/clients/sync'),
+            headers: _jsonAuthHeaders,
+            body: jsonEncode({
+              'firebaseUid': firebaseUid,
+              'email': email,
+              'nombre': nombre,
+            }),
+          )
+          .timeout(const Duration(seconds: 6)),
+    );
+    final decoded = _decodeMutationResponse(response);
+    if (decoded is Map<String, dynamic>) return decoded;
+    if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    return <String, dynamic>{};
+  }
+
   static int? _extractClientId(dynamic client) {
     if (client is! Map) return null;
     final rawId = client['idCliente'] ?? client['clientId'] ?? client['id'];
@@ -388,7 +412,7 @@ class ApiClient {
   static void logout() {
     _token = null;
     currentRole = 'CLIENTE';
-    SessionService.instance.reset();
+    SessionService.instance.clear();
     CartService.instance.clear();
   }
 }

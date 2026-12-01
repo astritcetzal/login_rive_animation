@@ -103,7 +103,13 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
     });
 
     try {
-      final resolvedClientId = await ApiClient.resolveCurrentClientId();
+      int? clientId = SessionService.instance.idCliente;
+      if (clientId == null) {
+        await SessionService.instance.syncCurrentUser();
+        clientId = SessionService.instance.idCliente;
+      }
+      final resolvedClientId =
+          clientId ?? await ApiClient.resolveCurrentClientId();
       final tableId = _selectedTableId!;
 
       final payload = <String, dynamic>{

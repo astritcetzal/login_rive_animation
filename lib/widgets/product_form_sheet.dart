@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
+import '../services/storage_service.dart';
 
 typedef CategoryOption = ({int id, String name});
 
@@ -72,6 +73,7 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
   static const Color _sandBorder = Color(0xFFE5EAE2);
 
   final _formKey = GlobalKey<FormState>();
+  final StorageService _storageService = StorageService();
   late final TextEditingController _nameController;
   late final TextEditingController _priceController;
   late final TextEditingController _categoryIdController;
@@ -80,6 +82,7 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
   int? _selectedCategoryId;
   late bool _isAvailable;
   bool _isSaving = false;
+  bool _isUploadingImage = false;
   String? _errorText;
 
   @override
@@ -102,6 +105,151 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
     _categoryIdController.dispose();
     _imageUrlController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickAndUploadImage() async {
+    if (_isUploadingImage || _isSaving) return;
+
+    setState(() {
+      _isUploadingImage = true;
+      _errorText = null;
+    });
+
+    try {
+      final String? publicUrl =
+          await _storageService.pickAndUploadProductImage();
+      if (!mounted) return;
+      if (publicUrl != null) {
+        setState(() {
+          _imageUrlController.text = publicUrl;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = 'Error al subir imagen: $e';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isUploadingImage = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildImagePreview(String imageUrl) {
+    if (imageUrl.isEmpty) {
+      return Container(
+        height: 140,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _sandBorder),
+        ),
+        child: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.image_outlined, size: 36, color: Color(0xFF8C968A)),
+              SizedBox(height: 6),
+              Text(
+                'Sin imagen seleccionada',
+                style: TextStyle(color: Color(0xFF5F6B5E), fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 160,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: _sandBorder),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Image.network(
+          imageUrl,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            );
+          },
+          errorBuilder: (_, _, _) => const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.broken_image_outlined,
+                    size: 32, color: Color(0xFFB42318)),
+                SizedBox(height: 4),
+                Text(
+                  'No se pudo cargar la vista previa',
+                  style: TextStyle(color: Color(0xFF5F6B5E), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageSection() {
+    final String currentUrl = _imageUrlController.text.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildImagePreview(currentUrl),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 46,
+          child: OutlinedButton.icon(
+            onPressed:
+                (_isUploadingImage || _isSaving) ? null : _pickAndUploadImage,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _espresso,
+              side: const BorderSide(color: _sandBorder),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            icon: _isUploadingImage
+                ? const SizedBox(
+                    height: 18,
+                    width: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.photo_library_outlined, size: 20),
+            label: Text(
+              _isUploadingImage
+                  ? 'Subiendo imagen a Supabase...'
+                  : 'Seleccionar imagen (PNG/JPG)',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
+        /* Respaldo manual oculto temporalmente; se usa únicamente Supabase Storage.
+        const SizedBox(height: 10),
+        TextFormField(
+          controller: _imageUrlController,
+          keyboardType: TextInputType.url,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'URL de imagen (opcional / respaldo)',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        */
+      ],
+    );
   }
 
   Future<void> _submit() async {
@@ -242,14 +390,7 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
                     },
                   ),
                 const SizedBox(height: 12),
-                TextFormField(
-                  controller: _imageUrlController,
-                  keyboardType: TextInputType.url,
-                  decoration: const InputDecoration(
-                    labelText: 'URL de imagen (Supabase)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
+                _buildImageSection(),
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -313,7 +454,9 @@ class _ProductFormSheetState extends State<ProductFormSheet> {
                       child: SizedBox(
                         height: 50,
                         child: ElevatedButton(
-                          onPressed: _isSaving ? null : _submit,
+                          onPressed: (_isSaving || _isUploadingImage)
+                              ? null
+                              : _submit,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _green,
                             foregroundColor: Colors.white,

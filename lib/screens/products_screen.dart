@@ -4,6 +4,7 @@ import 'package:lottie/lottie.dart';
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
 import '../services/session_service.dart';
+import '../widgets/cart_added_banner.dart';
 import '../widgets/cart_bottom_sheet.dart';
 import '../widgets/error_view.dart';
 import '../widgets/product_card.dart';
@@ -88,8 +89,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
       builder: (_) => const CartBottomSheet(),
     );
 
-    if (sent == true) {
-      _showMessage('¡Pedido enviado correctamente!');
+    if (sent == true && mounted) {
+      showTopBannerNotification(
+        context,
+        message: '¡Pedido confirmado! Tu orden fue registrada',
+        backgroundColor: const Color(0xFFFFF7ED),
+        borderColor: const Color(0xFFD97706),
+        textColor: const Color(0xFF78350F),
+        lottieAsset: null,
+        icon: Icons.check_circle_rounded,
+        duration: const Duration(milliseconds: 2400),
+      );
     }
   }
 
@@ -113,7 +123,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       imageUrl: product['imageUrl']?.toString() ?? '',
       category: _categoryName(product),
     );
-    _showMessage('Se agregó "$name" a tu canasta');
+    showCartAddedNotification(context, name);
   }
 
   Future<void> _openProductDetail(dynamic product) async {
@@ -362,9 +372,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final crossAxisCount = _crossAxisCountForWidth(width);
-    final isAdmin = SessionService.instance.isAdmin;
 
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: SessionService.instance,
+      builder: (context, _) {
+        final isAdmin = SessionService.instance.isAdmin == true;
+
+        return Scaffold(
       backgroundColor: _bgCream,
       floatingActionButton: isAdmin
           ? FloatingActionButton(
@@ -382,7 +396,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         actions: [
-          if (!isAdmin)
+          if (!isAdmin) ...[
             Center(
               child: ListenableBuilder(
                 listenable: CartService.instance,
@@ -390,6 +404,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   final count = CartService.instance.totalItems;
                   return IconButton(
                     tooltip: 'Mi Canasta',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
                     onPressed: _openCart,
                     icon: Badge.count(
                       count: count,
@@ -398,6 +417,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       textColor: Colors.white,
                       child: const Icon(
                         Icons.shopping_bag_outlined,
+                        size: 24,
                         color: _espresso,
                       ),
                     ),
@@ -405,64 +425,72 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 },
               ),
             ),
+            const SizedBox(width: 10),
+          ],
           Center(
             child: IconButton(
               tooltip: isAdmin
                   ? 'Todos los Pedidos / Reporte de Ventas'
                   : 'Mis Pedidos',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(
+                minWidth: 40,
+                minHeight: 40,
+              ),
               icon: Icon(
                 isAdmin
                     ? Icons.analytics_outlined
                     : Icons.receipt_long_outlined,
+                size: 24,
                 color: _espresso,
               ),
               onPressed: _openPurchases,
             ),
           ),
+          const SizedBox(width: 10),
           Center(
             child: IconButton(
               tooltip: 'Perfil y configuración',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(
+                minWidth: 40,
+                minHeight: 40,
+              ),
               icon: const Icon(
                 Icons.person_outline_rounded,
+                size: 24,
                 color: _espresso,
               ),
               onPressed: _openSettingsProfile,
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 10),
           Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: FilledButton.icon(
-                onPressed: _logout,
-                style: FilledButton.styleFrom(
-                  backgroundColor: _green,
-                  foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 9,
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                icon: const Icon(Icons.logout_rounded, size: 16),
-                label: const Text('Cerrar sesión'),
+            child: IconButton(
+              tooltip: 'Cerrar sesión',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(
+                minWidth: 40,
+                minHeight: 40,
               ),
+              icon: const Icon(
+                Icons.logout_rounded,
+                size: 24,
+                color: _espresso,
+              ),
+              onPressed: _logout,
             ),
           ),
+          const SizedBox(width: 16),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Expanded(
                   child: Column(
@@ -480,6 +508,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       SizedBox(height: 2),
                       Text(
                         '¿Qué se te antoja hoy?',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
@@ -490,16 +520,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Lottie.asset(
-                  'assets/food_delivery.json',
-                  width: 72,
-                  height: 72,
-                  fit: BoxFit.contain,
+                Padding(
+                  padding: const EdgeInsets.only(right: 16, left: 8),
+                  child: SizedBox(
+                    width: 72,
+                    height: 64,
+                    child: Lottie.asset(
+                      'assets/food_delivery.json',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 8),
           Expanded(
             child: FutureBuilder<List<dynamic>>(
               future: _productsFuture,
@@ -585,9 +620,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   isAdmin: isAdmin,
                                   onTap: () => _openProductDetail(product),
                                   onAddToCart: () => _addToCart(product),
-                                  onEdit: () =>
-                                      _openProductForm(product: product),
-                                  onDelete: () => _confirmAndDelete(product),
+                                  onEdit: isAdmin
+                                      ? () => _openProductForm(product: product)
+                                      : null,
+                                  onDelete: isAdmin
+                                      ? () => _confirmAndDelete(product)
+                                      : null,
                                 );
                               },
                             ),
@@ -599,6 +637,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

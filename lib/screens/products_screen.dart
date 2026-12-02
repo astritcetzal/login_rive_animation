@@ -4,6 +4,7 @@ import 'package:lottie/lottie.dart';
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
 import '../services/session_service.dart';
+import '../widgets/ai_assistant_sheet.dart';
 import '../widgets/cart_added_banner.dart';
 import '../widgets/cart_bottom_sheet.dart';
 import '../widgets/error_view.dart';
@@ -75,6 +76,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const SettingsProfileScreen()),
+    );
+  }
+
+  void _openAiAssistant() {
+    AiAssistantSheet.show(
+      context,
+      products: _latestProducts,
     );
   }
 
@@ -388,7 +396,33 @@ class _ProductsScreenState extends State<ProductsScreen> {
               tooltip: 'Nuevo platillo',
               child: const Icon(Icons.add_rounded),
             )
-          : null,
+          : FloatingActionButton(
+              onPressed: _openAiAssistant,
+              shape: const CircleBorder(),
+              backgroundColor: _green,
+              foregroundColor: Colors.white,
+              elevation: 4,
+              tooltip: 'Asistente de compras',
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(Icons.smart_toy_rounded, size: 26),
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFB7F0A5),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _green, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
       appBar: AppBar(
         toolbarHeight: kToolbarHeight,
         backgroundColor: _bgCream,

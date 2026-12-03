@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'api_client.dart';
+import 'supabase_auth_service.dart';
 
 enum UserRole { admin, client }
 
@@ -23,19 +24,31 @@ class SessionService extends ChangeNotifier {
   UserRole get role => _role;
   String get roleLabel => isAdmin ? 'ADMIN' : 'CLIENTE';
 
-  /// Sincroniza el usuario autenticado de Firebase con Spring Boot (`POST /clients/sync`)
+  /// Sincroniza el usuario autenticado (Firebase o Supabase/X) con Spring Boot (`POST /clients/sync`)
   /// y almacena en memoria `idCliente`, `isAdmin` y `firebaseUid`.
   Future<void> syncCurrentUser() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    final firebaseUser = FirebaseAuth.instance.currentUser;
+    final supabaseUser = SupabaseAuthService.instance.currentUser;
+
+    final String uid;
+    final String email;
+    final String? rawDisplayName;
+
+    if (firebaseUser != null) {
+      uid = firebaseUser.uid;
+      email = firebaseUser.email ?? '';
+      rawDisplayName = firebaseUser.displayName;
+    } else if (supabaseUser != null) {
+      uid = supabaseUser.id;
+      email = SupabaseAuthService.instance.currentUserEmail ?? '';
+      rawDisplayName = SupabaseAuthService.instance.currentUserDisplayName;
+    } else {
       clear();
       return;
     }
 
-    _firebaseUid = user.uid;
+    _firebaseUid = uid;
 
-    final String email = user.email ?? '';
-    final String? rawDisplayName = user.displayName;
     final String nombre =
         (rawDisplayName != null && rawDisplayName.trim().isNotEmpty)
             ? rawDisplayName.trim()
@@ -44,7 +57,7 @@ class SessionService extends ChangeNotifier {
     final Map<String, dynamic> data;
     try {
       data = await ApiClient.syncClient(
-        firebaseUid: user.uid,
+        firebaseUid: uid,
         email: email,
         nombre: nombre,
       );

@@ -4,6 +4,7 @@ import 'package:lottie/lottie.dart';
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
 import '../services/session_service.dart';
+import '../services/supabase_auth_service.dart';
 import '../widgets/ai_assistant_sheet.dart';
 import '../widgets/cart_added_banner.dart';
 import '../widgets/cart_bottom_sheet.dart';
@@ -57,6 +58,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _logout() async {
     ApiClient.logout();
     await FirebaseAuth.instance.signOut();
+    try {
+      await SupabaseAuthService.instance.signOut();
+    } catch (_) {}
 
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(

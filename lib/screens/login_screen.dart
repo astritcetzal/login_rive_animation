@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../services/api_client.dart';
 import '../services/session_service.dart';
@@ -193,6 +194,82 @@ class _LoginScreenState extends State<LoginScreen> {
       });
       _trigFail?.fire();
       showGoogleError('No se pudo iniciar sesión con Google. Intenta de nuevo.');
+    }
+  }
+
+  Future<void> _onGitHubSignIn() async {
+    setState(() {
+      authError = null;
+      _isLoading = true;
+    });
+
+    FocusScope.of(context).unfocus();
+    _typingDebounce?.cancel();
+    _isChecking?.change(false);
+    _isHandsUp?.change(false);
+    _numLook?.value = 50.0;
+
+    void showGitHubError(String message) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        authError = message;
+      });
+      _trigFail?.fire();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 6),
+          ),
+        );
+    }
+
+    try {
+      final githubProvider = GithubAuthProvider()..addScope('user:email');
+      final userCredential = kIsWeb
+          ? await FirebaseAuth.instance.signInWithPopup(githubProvider)
+          : await FirebaseAuth.instance.signInWithProvider(githubProvider);
+
+      final email = userCredential.user?.email;
+
+      try {
+        await ApiClient.loginWithEnvCredentials();
+        await SessionService.instance.syncCurrentUser();
+      } catch (e) {
+        debugPrint('Spring Boot no disponible tras GitHub Sign-In: $e');
+        ApiClient.assignDefaultRole(email);
+      }
+
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _trigSuccess?.fire();
+      await Future.delayed(const Duration(seconds: 1));
+
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const ProductsScreen()),
+      );
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Error en GitHub Sign-In (${e.code}): ${e.message}');
+      final String message;
+      if (e.code == 'canceled' || e.code == 'web-context-canceled') {
+        message = 'Inicio de sesión con GitHub cancelado.';
+      } else if (e.code == 'account-exists-with-different-credential') {
+        message =
+            'Ya existe una cuenta con ese correo usando otro método (Google o contraseña).';
+      } else {
+        message =
+            'Error con GitHub (${e.code}): ${e.message ?? 'Intenta de nuevo.'}';
+      }
+      showGitHubError(message);
+    } catch (e) {
+      debugPrint('Error en GitHub Sign-In: $e');
+      showGitHubError('No se pudo iniciar sesión con GitHub. Intenta de nuevo.');
     }
   }
 
@@ -742,6 +819,35 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF1E241E),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: screenSize.width,
+                      height: 52,
+                      child: OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _onGitHubSignIn,
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1E241E),
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Color(0xFF1E241E)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.code_rounded,
+                          color: Colors.white,
+                          size: 21,
+                        ),
+                        label: const Text(
+                          'Continuar con GitHub',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
                           ),
                         ),
                       ),

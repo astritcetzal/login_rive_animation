@@ -5,6 +5,7 @@ import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'services/api_client.dart';
 import 'services/session_service.dart';
+import 'services/supabase_auth_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart';
 Future<void> main() async {
@@ -13,11 +14,17 @@ Future<void> main() async {
 
 //cargar las variables desde .env
 await dotenv.load(fileName: 'assets/.env/.env');
+  try {
+    await SupabaseAuthService.instance.initialize();
+  } catch (e) {
+    debugPrint('Supabase no inicializado: $e');
+  }
   // Inicializar Firebase usando las credenciales de firebase_options.dart
   await Firebase.initializeApp(
     options:kIsWeb ?  firebaseOptions: android);
 
-  if (FirebaseAuth.instance.currentUser != null) {
+  if (FirebaseAuth.instance.currentUser != null ||
+      SupabaseAuthService.instance.currentUserId != null) {
     try {
       await ApiClient.loginWithEnvCredentials();
       await SessionService.instance.syncCurrentUser();

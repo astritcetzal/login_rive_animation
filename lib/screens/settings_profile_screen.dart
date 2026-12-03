@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../services/api_client.dart';
 import '../services/session_service.dart';
+import '../services/supabase_auth_service.dart';
 import 'login_screen.dart';
 
 class SettingsProfileScreen extends StatefulWidget {
@@ -26,6 +27,11 @@ class _SettingsProfileScreenState extends State<SettingsProfileScreen> {
 
     ApiClient.logout();
     await FirebaseAuth.instance.signOut();
+    try {
+      await SupabaseAuthService.instance.signOut();
+    } catch (_) {
+      // Ignorar si no hubo sesión activa con Supabase
+    }
     try {
       await GoogleSignIn().signOut();
     } catch (_) {
@@ -63,13 +69,26 @@ class _SettingsProfileScreenState extends State<SettingsProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
+    final supabaseService = SupabaseAuthService.instance;
+    final supabaseUser = supabaseService.currentUser;
+    final supabaseName = supabaseService.currentUserDisplayName;
+    final supabaseEmail = supabaseService.currentUserEmail;
+
     final displayName = (user?.displayName?.trim().isNotEmpty ?? false)
         ? user!.displayName!.trim()
-        : (user?.email ?? 'Usuario');
-    final email = user?.email ?? 'Sin correo electrónico';
-    final uid = user?.uid ?? 'No disponible';
-    final photoUrl = user?.photoURL;
-    final createdAt = _formatCreationDate(user?.metadata.creationTime);
+        : (user?.email ??
+            (supabaseName?.isNotEmpty == true
+                ? supabaseName!
+                : (supabaseEmail ?? 'Usuario')));
+    final email = user?.email ??
+        (supabaseEmail?.isNotEmpty == true
+            ? supabaseEmail!
+            : 'Sin correo electrónico');
+    final uid = user?.uid ?? supabaseUser?.id ?? 'No disponible';
+    final photoUrl = user?.photoURL ?? supabaseService.currentUserAvatarUrl;
+    final createdAt = _formatCreationDate(
+      user?.metadata.creationTime ?? supabaseService.currentUserCreatedAt,
+    );
 
     return Scaffold(
       backgroundColor: _bgCream,

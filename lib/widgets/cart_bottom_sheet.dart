@@ -4,6 +4,7 @@ import 'package:rive/rive.dart' hide Image;
 import '../services/api_client.dart';
 import '../services/cart_service.dart';
 import '../services/session_service.dart';
+import '../services/supabase_auth_service.dart';
 
 typedef _TableOption = ({
   int id,
@@ -146,7 +147,8 @@ class _CartBottomSheetState extends State<CartBottomSheet> {
             .toList(),
       };
       SessionService.instance.addSessionOrder(
-        FirebaseAuth.instance.currentUser?.uid,
+        FirebaseAuth.instance.currentUser?.uid ??
+            SupabaseAuthService.instance.currentUserId,
         orderMap,
       );
       await ApiClient.setTableActive(tableId, false);

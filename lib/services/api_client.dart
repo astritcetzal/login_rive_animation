@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'cart_service.dart';
 import 'session_service.dart';
+import 'supabase_auth_service.dart';
 
 class ApiForbiddenException implements Exception {
   ApiForbiddenException(this.message);
@@ -175,8 +176,16 @@ class ApiClient {
 
   static Future<int> resolveCurrentClientId() async {
     final user = FirebaseAuth.instance.currentUser;
-    final normalizedEmail = (user?.email ?? '').trim().toLowerCase();
-    final normalizedName = (user?.displayName ?? '').trim().toLowerCase();
+    final normalizedEmail = (user?.email ??
+            SupabaseAuthService.instance.currentUserEmail ??
+            '')
+        .trim()
+        .toLowerCase();
+    final normalizedName = (user?.displayName ??
+            SupabaseAuthService.instance.currentUserDisplayName ??
+            '')
+        .trim()
+        .toLowerCase();
 
     final clients = await getClients();
     for (final client in clients) {
